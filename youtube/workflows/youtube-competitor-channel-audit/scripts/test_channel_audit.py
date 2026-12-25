@@ -217,9 +217,30 @@ class AnalyseTests(unittest.TestCase):
     def test_title_patterns(self):
         patterns = {p["pattern"]: p for p in self.rival["title_patterns"]}
         self.assertEqual(patterns["how to"]["videos"], 30)      # the 30 even-numbered rival videos
+        self.assertEqual(patterns["number"]["videos"], 1)       # "7 Mixing MISTAKES": episode numbers do not count
         self.assertIsNotNone(patterns["how to"]["share"])
         self.assertEqual(patterns["capitalised word"]["videos"], 1)
         self.assertIsNone(patterns["capitalised word"]["lift"])  # too few videos to compare
+
+    def test_title_patterns_ignore_labels_and_read_one_form(self):
+        self.assertEqual(self.rival["title_patterns_basis"], "long videos")
+        self.assertEqual(self.rival["title_patterns_videos"], 61)   # shorts and the day-old video are left out
+        self.assertNotRegex(channel_audit.title_text({"title": "Coffee Chat #23 #shorts"}), r"\d|shorts")
+        self.assertEqual(channel_audit.title_text({"title": "Top 10 Grinders, Part 2"}).split(), ["Top", "10", "Grinders,"])
+        self.assertNotRegex(channel_audit.title_text({"title": "Sunday Coffee Catch-Up 4"}), r"\d")
+        for kept in ("Best Grinders 2026", "A Full Setup Under $200", "How to Fix Sour Espresso in 30 Seconds"):
+            self.assertRegex(channel_audit.title_text({"title": kept}), r"\d", kept)
+        words = [w["word"] for w in self.rival["top_title_words"]]
+        self.assertNotIn("shorts", words)
+
+    def test_videos_too_new_to_compare_are_listed(self):
+        self.assertEqual([v["title"] for v in self.rival["too_new"]], ["Brand new upload"])
+        self.assertEqual(self.own["too_new"], [])
+        self.assertIn("Too new to compare", channel_audit.to_markdown(self.analysis))
+        self.assertRegex(channel_audit.to_markdown(self.analysis), r"short-form\), published over \d+ days")
+
+    def test_trend_leaves_out_the_newest_videos(self):
+        self.assertEqual(self.rival["recent_vs_earlier_views"], 1.0)
 
     def test_length_buckets(self):
         buckets = {b["length"]: b for b in self.rival["length_buckets"]}

@@ -103,6 +103,49 @@ class AnalyseTests(unittest.TestCase):
         self.assertEqual(r["chapters"], ["0:00 A", "0:31 C"])
         self.assertIn("fewer than three", r["chapter_note"])
 
+    def test_figures_count_as_spoken(self):
+        self.assertEqual(ss.count_words("it takes 20 minutes"), 4)
+        self.assertEqual(ss.count_words("I saved $8,400 in 14 months"), 10)   # eight thousand four hundred dollars
+        self.assertEqual(ss.count_words("on $2,800 a month"), 8)              # two thousand eight hundred dollars
+        self.assertEqual(ss.count_words("up 12.5% this year"), 7)             # twelve point five percent
+        self.assertEqual(ss.count_words("skip to 4:10 on an mp3 at 10x"), 9)  # times and mixed tokens stay as written
+
+    def test_markers_are_not_spoken_and_are_reported(self):
+        text = ("## [0:00] Hook\nSAY: Roots need air [CHECK: source] to grow well.\nSHOW: Close-up [NEED: photo of roots].\n"
+                "\n## [0:10] Step\nSAY: Water it the day before.\nSHOW: Watering can.\n")
+        r = ss.analyse(text)
+        self.assertEqual(r["segments"][0]["words"], 6)
+        self.assertEqual(r["open_markers"], 2)
+        self.assertIn("Open markers: 2", ss.to_markdown(r))
+        self.assertNotIn("Open markers", ss.to_markdown(ss.analyse("## [0:00] Hook\nSAY: Hello there.\nSHOW: Face.\n")))
+
+    def test_retime_rewrites_only_segment_headings(self):
+        words = " ".join(["word"] * 150)                     # one minute at 150 words a minute
+        text = ("# Script: demo\n\n## Beat outline\n| Time | Segment |\n\n## Script\n\n"
+                f"## [0:00] Hook\nSAY: {words}\nSHOW: Face.\n\n"
+                f"## [0:20] Step one\nSAY: {words}\nSHOW: Hands.\n\n"
+                "## Step two\nSAY: Short one.\nSHOW: Pot.\n\n"
+                "## Draft chapters\n0:00 Hook\n")
+        out = ss.retime(text)
+        self.assertIn("## [0:00] Hook\n", out)
+        self.assertIn("## [1:00] Step one\n", out)
+        self.assertIn("## [2:00] Step two\n", out)          # a heading with no time gets one
+        self.assertIn("## Beat outline\n", out)              # other headings are left alone
+        self.assertIn("## Draft chapters\n0:00 Hook\n", out)
+        self.assertEqual(ss.retime(out), out)                 # running it twice changes nothing
+        self.assertFalse(any("marked [" in f for s in ss.analyse(out)["segments"] for f in s["flags"]))
+
+    def test_retime_flag_updates_the_file(self):
+        import tempfile
+        words = " ".join(["word"] * 75)
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "script.md")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(f"## [0:00] Hook\nSAY: {words}\nSHOW: Face.\n\n## [3:00] Step\nSAY: {words}\nSHOW: Hands.\n")
+            self.assertEqual(ss.main([path, "--retime", "--json"]), 0)
+            self.assertIn("## [0:30] Step\n", open(path, encoding="utf-8").read())
+        self.assertEqual(ss.main(["-", "--retime"]), 2)
+
     def test_empty_input(self):
         self.assertEqual(ss.analyse("no segments here")["segments"], [])
         self.assertEqual(ss.main(["/nonexistent/file.md"]), 2)

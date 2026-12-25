@@ -39,6 +39,7 @@ SHORT_TAGGED_SECONDS = 180  # up to this counts as short-form only when tagged #
 OUTLIER_MULTIPLE = 3.0    # views at this many times the channel's median make an outlier
 MIN_FOR_MEDIAN = 5        # need this many videos of a form before calling outliers
 MIN_FOR_PATTERN = 3       # need this many videos on each side to compare a title pattern
+TREND_MIN_AGE_DAYS = 30   # videos younger than this are left out of the recent-against-earlier ratio
 
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
@@ -49,6 +50,10 @@ any more most new get got make made using use used video videos full part ep epi
 """.split())
 
 WORD_RE = re.compile(r"[A-Za-z][A-Za-z'’\-]+")
+
+# Hashtags and episode numbers are labels, not title ideas: "#shorts", "Coffee Chat #23", "Ep 12",
+# and a short bare number that ends the title, as in "Sunday Catch-Up 4". Prices and years are kept.
+LABEL_RE = re.compile(r"#\w+|\b(?:ep|episode|part|pt|vol|day)\.?\s*\d+\b|(?<![$£€\d.,])\b\d{1,3}\s*$", re.IGNORECASE)
 
 TITLE_PATTERNS = {
     "number": re.compile(r"\d"),
@@ -139,6 +144,7 @@ def collect(yt: ytapi.YouTube, channel_refs: list[str], own_ref: str | None, max
         "channels": channels,
         "not_found": not_found,
         "quota_units_used": yt.units,
+        "searches_used": yt.searches,
     }
 
 
@@ -210,12 +216,17 @@ def cadence(videos: list[dict], now: datetime) -> dict:
     }
 
 
+def title_text(v: dict) -> str:
+    """The title with hashtags and episode numbers removed, so they do not count as words or numbers."""
+    return LABEL_RE.sub(" ", v.get("title") or "")
+
+
 def title_patterns(videos: list[dict]) -> list[dict]:
     """Share of titles using each pattern, and median views with and without it."""
     out = []
     for name, rx in TITLE_PATTERNS.items():
-        with_p = [v for v in videos if rx.search(v.get("title") or "")]
-        without = [v for v in videos if not rx.search(v.get("title") or "")]
+        with_p = [v for v in videos if rx.search(title_text(v))]
+        without = [v for v in videos if not rx.search(title_text(v))]
         m_with = median(v.get("views") for v in with_p)
         m_without = median(v.get("views") for v in without)
         lift = None
@@ -238,7 +249,7 @@ def top_title_words(videos: list[dict], limit: int = 12) -> list[dict]:
     top = ranked[: max(len(ranked) // 4, min(len(ranked), 5))]
     counts: Counter = Counter()
     for v in top:
-        words = {w.lower().strip("'’-") for w in WORD_RE.findall(v.get("title") or "")}
+        words = {w.lower().strip("'’-") for w in WORD_RE.findall(title_text(v))}
         counts.update(w for w in words if len(w) > 2 and w not in STOPWORDS)
     return [{"word": w, "titles": n} for w, n in counts.most_common(limit) if n >= 2]
 
@@ -277,11 +288,27 @@ def analyse_channel(ch: dict, now: datetime) -> dict:
 
     days = Counter(WEEKDAYS[d.weekday()] for d in (published(v) for v in videos) if d)
 
-    trend_pool = longs if len(longs) >= 10 else mature
+    # Lifetime views favour older videos, so the newest are left out and the ratio is still only a rough sign.
+    trend_pool = [v for v in (longs if len(longs) >= 10 else mature) if (v.get("age_days") or 0) >= TREND_MIN_AGE_DAYS]
     trend_pool = sorted(trend_pool, key=lambda v: v.get("published_at") or "", reverse=True)
     recent, earlier = trend_pool[:10], trend_pool[10:20]
     m_recent, m_earlier = median(v["views"] for v in recent), median(v["views"] for v in earlier)
     trend = round(m_recent / m_earlier, 2) if m_recent is not None and m_earlier and len(earlier) >= 5 else None
+
+    # Shorts and long videos get views in different ways, so title patterns are read from one form only.
+    pattern_pool, pattern_basis = (longs, "long videos") if len(longs) >= MIN_FOR_MEDIAN else (mature, "all videos")
+
+    # Videos too new for the medians are also absent from outliers, top videos and title patterns. List them.
+    too_new = []
+    for v in videos:
+        if (v.get("age_days") or 0) < MIN_AGE_DAYS and v.get("views") is not None:
+            base = med.get(v["form"])
+            too_new.append({
+                "title": v["title"], "url": v["url"], "form": v["form"], "views": v["views"],
+                "age_days": v.get("age_days"),
+                "times_channel_median": round(v["views"] / base, 1) if base else None,
+            })
+    too_new.sort(key=lambda v: -v["views"])
 
     long_all = [v for v in videos if v["form"] == "long"]
     subs = ch.get("subscribers")
@@ -316,9 +343,12 @@ def analyse_channel(ch: dict, now: datetime) -> dict:
         "recent_vs_earlier_views": trend,
         "publish_days": [{"day": d, "videos": days[d]} for d in WEEKDAYS if days.get(d)],
         "length_buckets": buckets,
-        "title_patterns": title_patterns(mature),
-        "top_title_words": top_title_words(mature),
-        "outliers": outliers[:10],
+        "title_patterns": title_patterns(pattern_pool),
+        "top_title_words": top_title_words(pattern_pool),
+        "title_patterns_basis": pattern_basis,
+        "title_patterns_videos": len(pattern_pool),
+        "outliers": outliers,
+        "too_new": too_new,
         "top_videos": [{
             "title": v["title"], "url": v["url"], "form": v["form"], "views": v["views"],
             "views_per_month": v.get("views_per_month"), "age_months": v.get("age_months"), "duration": v.get("duration"),
@@ -397,23 +427,28 @@ def to_markdown(analysis: dict) -> str:
     for c in analysis["channels"]:
         lines += ["", f"## {c['title']}" + (" (you)" if c["is_own"] else ""), ""]
         cad = c["cadence"]
-        lines.append(f"- Videos analysed: {c['videos_analysed']} ({c['long_videos']} long, {c['short_videos']} short-form)")
+        span = f", published over {cad['window_days']} days" if cad.get("window_days") else ""
+        lines.append(f"- Videos analysed: {c['videos_analysed']} ({c['long_videos']} long, {c['short_videos']} short-form){span}")
         lines.append(f"- Uploads: {cad['uploads_last_90_days']} in the last 90 days. Longest gap: {num(cad['longest_gap_days'])} days")
         lines.append(f"- Median long video length: {c['median_long_duration'] or 'n/a'}. Median title length: {num(c['median_title_chars'])} characters")
         lines.append(f"- Median like rate: {num(c['median_like_rate_pct'], '%')}. Median comment rate: {num(c['median_comment_rate_pct'], '%')}")
         if c["recent_vs_earlier_views"] is not None:
-            lines.append(f"- Latest 10 videos get {c['recent_vs_earlier_views']} times the median views of the 10 before them")
+            lines.append(f"- Latest 10 videos get {c['recent_vs_earlier_views']} times the median views of the 10 before them "
+                         f"(videos under {TREND_MIN_AGE_DAYS} days old left out; older videos have had longer to collect views, "
+                         "so a little under 1 is normal)")
         if c["publish_days"]:
             busiest = sorted(c["publish_days"], key=lambda d: -d["videos"])[:2]
             lines.append("- Most common publish days (UTC): " + ", ".join(f"{d['day']} ({d['videos']})" for d in busiest))
         if c["top_title_words"]:
-            lines.append("- Words in the best-viewed titles: " + ", ".join(f"{w['word']} ({w['titles']})" for w in c["top_title_words"]))
+            lines.append(f"- Words in the best-viewed titles ({c.get('title_patterns_basis', 'all videos')}): " + ", ".join(f"{w['word']} ({w['titles']})" for w in c["top_title_words"]))
 
         lines += ["", "Views by length (long videos):", "", "| Length | Videos | Median views |", "|---|---|---|"]
         for b in c["length_buckets"]:
             lines.append(f"| {b['length']} | {b['videos']} | {num(b['median_views'])} |")
 
-        lines += ["", "Title patterns:", "", "| Pattern | Share of titles | Median views with | Without | Ratio |", "|---|---|---|---|---|"]
+        lines += ["", f"Title patterns ({c.get('title_patterns_basis', 'all videos')}, {c.get('title_patterns_videos', 0)} videos; "
+                  "hashtags and episode numbers ignored):", "",
+                  "| Pattern | Share of titles | Median views with | Without | Ratio |", "|---|---|---|---|---|"]
         for p in c["title_patterns"]:
             lines.append(f"| {p['pattern']} | {num(p['share'], '%')} | {num(p['median_views_with'])} | "
                          f"{num(p['median_views_without'])} | {num(p['lift'])} |")
@@ -427,6 +462,14 @@ def to_markdown(analysis: dict) -> str:
                              f"{num(o['age_months'])} | {o['duration']} |")
         else:
             lines += ["", "No outliers found."]
+
+        if c.get("too_new"):
+            lines += ["", f"Too new to compare (under {MIN_AGE_DAYS} days old, so left out of medians, outliers, top videos "
+                      "and title patterns):", "", "| Title | Form | Views so far | Days old | Times median already |", "|---|---|---|---|---|"]
+            for v in c["too_new"]:
+                title = v["title"].replace("|", "\\|")
+                lines.append(f"| [{title}]({v['url']}) | {v['form']} | {num(v['views'])} | {num(v['age_days'])} | "
+                             f"{num(v['times_channel_median'])} |")
 
         lines += ["", "Top videos by views:", "", "| Title | Form | Views | Views/month | Age (months) | Length |", "|---|---|---|---|---|---|"]
         for v in c["top_videos"]:

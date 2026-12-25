@@ -8,7 +8,7 @@ Four steps. The two marked (agent) are judgment calls made between scripts.
      (agent)    Keep the searches that fit what the business sells.
                                                -> 02_selected.json
   2. search     Read YouTube's top results for each kept search.
-                100 quota units per search.   -> 03_results.json,
+                One search each, of 100 a day. -> 03_results.json,
                                                  04_judgments.template.json
      (agent)    Mark each top-10 video on topic or not, and its format.
                                                -> 04_judgments.json
@@ -56,6 +56,8 @@ STALE_MONTHS = 24            # an on-topic video older than this holds an "open"
 SMALL_CHANNEL_SUBS = 10_000  # a channel under this size ranking shows the search is winnable
 MERGE_OVERLAP = 5            # searches sharing this many top-10 videos are one topic
 SHORT_SECONDS = 60
+LOW_DEMAND_SHARE = 0.10      # on-topic views under this share of the run's median earn a "low demand" flag
+LOW_DEMAND_MIN_TOPICS = 4    # with fewer topics than this there is no median worth comparing against
 
 # Score weights. They sum to 1. Change them here if your priorities differ.
 W_DEMAND, W_OPEN, W_SMALL, W_FIT = 0.45, 0.30, 0.10, 0.15
@@ -258,6 +260,7 @@ def run_searches(yt: ytapi.YouTube, selected: list[dict], region: str | None, la
         "searches_done": len(queries),
         "stopped_early": stopped,
         "quota_units_used": yt.units,
+        "searches_used": yt.searches,
         "queries": queries,
     }
 
@@ -288,7 +291,7 @@ def cmd_search(args) -> int:
     if len(selected) > args.max_searches:
         selected.sort(key=lambda s: -s["fit"])
         print(f"{len(selected)} searches selected; running the {args.max_searches} with the best fit. "
-              "Raise --max-searches to run more (each costs 100 quota units).")
+              f"Raise --max-searches to run more (YouTube allows {ytapi.DAILY_SEARCHES} searches a day).")
         selected = selected[:args.max_searches]
 
     try:
@@ -296,8 +299,10 @@ def cmd_search(args) -> int:
     except ytapi.MissingKey as e:
         print(str(e), file=sys.stderr)
         return 2
-    estimate = len(selected) * 100 + 10
-    print(f"Running {len(selected)} search(es): roughly {estimate:,} of the {ytapi.DAILY_QUOTA:,} daily quota units.")
+    # Searches are counted apart. Video and channel details cost 1 unit per 50 items each.
+    estimate = 2 * -(-len(selected) * RESULTS_PER_SEARCH // ytapi.PAGE_SIZE) + 1
+    print(f"Running {len(selected)} search(es) of the {ytapi.DAILY_SEARCHES} YouTube allows a day, plus about "
+          f"{estimate:,} of the {ytapi.DAILY_QUOTA:,} daily quota units for video and channel details.")
     try:
         results = run_searches(yt, selected, args.country or None, args.lang or None, args.own_channel)
     except ytapi.ApiError as e:
@@ -427,6 +432,19 @@ def group_queries(metrics: list[dict], overlap: int = MERGE_OVERLAP) -> list[lis
     return list(groups.values())
 
 
+def flag_low_demand(topics: list[dict]) -> None:
+    """Mark topics whose on-topic videos get far fewer views than the rest of this run.
+
+    A search where little on-topic video gets watched often shows many open places.
+    That is an empty room, not an opening, so the flag tells the reader to look twice.
+    """
+    demands = [t["on_topic_views_per_month"] for t in topics]
+    middle = statistics.median(demands) if demands else 0
+    for t in topics:
+        t["low_demand"] = bool(len(topics) >= LOW_DEMAND_MIN_TOPICS and middle > 0
+                               and t["on_topic_views_per_month"] < middle * LOW_DEMAND_SHARE)
+
+
 def score_results(results: dict, judged: dict) -> dict:
     metrics = [query_metrics(q, judged) for q in results.get("queries", [])]
     topics = []
@@ -450,6 +468,7 @@ def score_results(results: dict, judged: dict) -> dict:
         small = t["small_channel_places"] / TOP_N
         fit = (t["fit"] - 1) / 2
         t["score"] = round(100 * (W_DEMAND * t["demand_rank"] + W_OPEN * openness + W_SMALL * small + W_FIT * fit))
+    flag_low_demand(topics)
     topics.sort(key=lambda t: (-t["score"], -t["on_topic_views_per_month"]))
     for n, t in enumerate(topics, 1):
         t["priority"] = n
@@ -458,7 +477,7 @@ def score_results(results: dict, judged: dict) -> dict:
         "created": now_utc().isoformat(),
         "weights": {"demand": W_DEMAND, "open_places": W_OPEN, "small_channels": W_SMALL, "fit": W_FIT},
         "rules": {"stale_months": STALE_MONTHS, "small_channel_subscribers": SMALL_CHANNEL_SUBS,
-                  "merge_overlap": MERGE_OVERLAP},
+                  "merge_overlap": MERGE_OVERLAP, "low_demand_share_of_median": LOW_DEMAND_SHARE},
         "searches_scored": len(metrics),
         "unjudged_videos": sum(m["unjudged"] for m in metrics),
         "topics": topics,
@@ -467,7 +486,7 @@ def score_results(results: dict, judged: dict) -> dict:
 
 
 SEARCH_COLUMNS = [
-    "priority", "score", "query", "variants", "fit", "move", "on_topic_views_per_month", "open_places",
+    "priority", "score", "query", "variants", "fit", "move", "on_topic_views_per_month", "low_demand", "open_places",
     "off_topic", "stale", "small_channel_places", "lead_format", "suggested_length", "median_duration",
     "short_form_in_top_10", "newest_on_topic_months", "own_rank", "own_video_url",
     "leader_title", "leader_channel", "leader_views_per_month", "leader_url", "seed", "reason",
@@ -480,13 +499,14 @@ VIDEO_COLUMNS = [
 
 def scores_table(scores: dict, limit: int = 10) -> str:
     lines = [
-        "| # | Score | Search | Views/month (on-topic) | Open places | Small channels | Lead format | Move |",
-        "|---|---|---|---|---|---|---|---|",
+        "| # | Score | Search | Views/month (on-topic) | Open places | Small channels | Lead format | Move | Flag |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for t in scores["topics"][:limit]:
         lines.append(
             f"| {t['priority']} | {t['score']} | {t['query']} | {t['on_topic_views_per_month']:,} | "
-            f"{t['open_places']}/10 | {t['small_channel_places']} | {t['lead_format'] or 'n/a'} | {t['move']} |"
+            f"{t['open_places']}/10 | {t['small_channel_places']} | {t['lead_format'] or 'n/a'} | {t['move']} | "
+            f"{'low demand' if t.get('low_demand') else ''} |"
         )
     return "\n".join(lines)
 
@@ -518,6 +538,11 @@ def cmd_score(args) -> int:
         print(f"{scores['unjudged_videos']} video(s) had no judgment and were counted as on topic.")
     print(f"Scored {scores['searches_scored']} searches into {len(scores['topics'])} topics.\n")
     print(scores_table(scores))
+    low = sum(1 for t in scores["topics"] if t.get("low_demand"))
+    if low:
+        print(f"\n{low} topic(s) flagged low demand: their on-topic videos get under a tenth of this run's median "
+              "views a month. Open places on a topic few people watch are not an opening. Move these down unless "
+              "the fit is 3 and you have a reason to expect buyers there.")
     print(f"\nSaved: 05_scores.json, search-sheet.csv, videos-sheet.csv in {args.out}")
     return 0
 
@@ -582,13 +607,13 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--out", default="out", help="folder for this run's files (default out)")
     s.set_defaults(func=cmd_suggest)
 
-    s = sub.add_parser("search", help="read YouTube's results for each selected search (100 units each)")
+    s = sub.add_parser("search", help="read YouTube's results for each selected search (YouTube allows 100 searches a day)")
     s.add_argument("--selected", default="", help="path to 02_selected.json (default: in --out)")
     s.add_argument("--country", default="US", help="two-letter country code for results (default US)")
     s.add_argument("--lang", default="en", help="language to prefer in results (default en)")
     s.add_argument("--own-channel", default="", help="your channel: @handle, URL or channel ID")
-    s.add_argument("--max-searches", type=int, default=20, help="most searches to run (default 20)")
-    s.add_argument("--budget", type=int, default=9000, help="stop before using more quota units than this")
+    s.add_argument("--max-searches", type=int, default=25, help="most searches to run (default 25)")
+    s.add_argument("--budget", type=int, default=9000, help="stop before using more quota units than this (searches are counted apart)")
     s.add_argument("--out", default="out")
     s.set_defaults(func=cmd_search)
 

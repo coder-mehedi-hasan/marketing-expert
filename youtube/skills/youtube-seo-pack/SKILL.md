@@ -20,6 +20,10 @@ Then make sure you have:
 3. **The main search or question** the video answers, in the viewer's words. If unknown, propose one from the transcript and say why.
 4. **Links to include**: the call to action, resources mentioned, related videos or playlists.
 5. **Names that must be spelled right**: brand, product, people, technical terms.
+6. **Anything to disclose**: a sponsor, affiliate links, free products received.
+7. **One line about the channel** and who it is for, from the channel brief or the channel's About page.
+
+Ask once for anything missing. If no answer comes, write the listing anyway and put each assumption under "Open questions". For an unknown disclosure, do not guess: leave the line out and ask.
 
 If only a script without timestamps is available, write everything except chapter times, list the chapter names in order marked `[time needed]`, and say so. Never guess a timestamp: a wrong chapter sends viewers to the wrong moment.
 
@@ -29,7 +33,7 @@ Read the transcript and write down:
 
 - **The main question** the video answers, as a viewer would type it.
 - **Two or three related questions** it also answers.
-- **Where the main answer first appears** (the timestamp).
+- **Where the main answer first appears** (the timestamp). For a list or an answer in several parts, use the time the first item starts.
 
 If the main answer arrives late, tell the user. A viewer who searched for an answer and waits two minutes for it often leaves. Suggest a chapter that jumps to it, and note it as an edit to consider for the next video.
 
@@ -39,7 +43,7 @@ Everything written below should use the wording of these questions. Use the view
 
 ### Title
 
-If `youtube-title-writer` has produced a title, use it. Otherwise write three options following these rules: the search phrase near the front, the meaning inside the first 40 characters, 60 characters or fewer where possible, a specific promise, nothing the video does not deliver. YouTube's limit is 100 characters.
+If `youtube-title-writer` has produced a title (look for `titles.md` in the working folder), use it. Otherwise write three options following these rules: the search phrase near the front, the meaning inside the first 40 characters, 60 characters or fewer where possible, a specific promise, nothing the video does not deliver. YouTube's limit is 100 characters.
 
 ### Description
 
@@ -53,7 +57,7 @@ Up to 5,000 characters, but only the first line or two show before the viewer ta
 6. **Disclosures**: affiliate links, sponsorship, anything legally required.
 7. **Two or three hashtags** at the end.
 
-Tag every link to the user's own site with UTM parameters so clicks can be measured, for example `?utm_source=youtube&utm_medium=video&utm_campaign=[video-slug]`. Ask for their naming convention if they have one.
+Tag every link to the user's own site with UTM parameters so clicks can be measured, for example `?utm_source=youtube&utm_medium=video&utm_campaign=[video-slug]`. Use the user's naming convention if they have one, and this pattern if they do not. Add `utm_content=description` or `utm_content=pinned-comment` so clicks from the two places can be told apart. Leave links to YouTube itself (videos, playlists, the channel) untagged: the tags do nothing there.
 
 ### Chapters
 
@@ -86,6 +90,7 @@ Keep it to two or three lines. The first line is what shows.
 
 - **End screen** (last 5 to 20 seconds; the video must be at least 25 seconds long): recommend one specific next video with a one-line reason the viewer would want it, plus the subscribe element. One clear choice beats four.
 - **Cards** (up to five): suggest one only where the video mentions another video or resource, with the timestamp. None is a fine answer.
+- **Spoken cues**: if the presenter says something like "it's on screen now", check that the line falls inside the end screen's window. If it comes earlier, say so, and suggest a card at that time. A transcript gives the time a passage starts, not each sentence, so mark a card or cue time "confirm in the editor" when it needs to be exact.
 - **Playlist**: name the playlist this belongs in, or suggest creating one if three or more related videos exist.
 
 ### Caption corrections
@@ -98,13 +103,15 @@ List the settings to confirm in Studio. See `references/platform-rules.md` for t
 
 ## Step 3: validate
 
-Save the listing in the layout below and run the validator. `scripts/` is inside this skill's folder. Run the script by its full path from the user's working folder, so their files stay where they expect them.
+Save the listing in the layout below and run the validator. Run it from the user's working folder, so their files stay where they expect them. `SKILL_DIR` in the command stands for the folder that holds this SKILL.md: put the full path in its place and keep the quotes, because folder names often contain spaces.
 
 ```bash
-python3 scripts/check_listing.py listing.md --keyword "main search phrase" --duration 12:34
+python3 "SKILL_DIR/scripts/check_listing.py" listing.md --keyword "main search phrase" --duration 12:34 --require-utm theirsite.com
 ```
 
-It checks the title, description and tag limits, the chapter rules, the hashtag count and the links, and prints PASS, WARN or FAIL for each. Fix every FAIL before delivering. Character counts and chapter gaps are easy to get wrong by eye, so rely on the script.
+`--require-utm` takes the user's own domain and warns about links to it that carry no UTM tag. Leave it out when the listing has no links to their site.
+
+It checks the title, description and tag limits, the chapter rules, the hashtag count, the links and leftover markers, and prints PASS, WARN or FAIL for each. Fix every FAIL before delivering. Character counts and chapter gaps are easy to get wrong by eye, so rely on the script.
 
 ## Output
 
@@ -149,7 +156,12 @@ Alternatives:
 
 ## Notes for next time
 [Anything the transcript revealed that the next video should fix, such as a late answer or an opening that does not match the title]
+
+## Open questions
+- [What you assumed and what the user has to confirm before publishing. "None" if nothing.]
 ````
+
+The title, description, tags and pinned comment are pasted onto YouTube as they are, so keep `[CHECK]` and other markers out of them. Word those parts so they need no marker, or leave the doubtful detail out, and put the question under "Open questions". The validator fails a listing with a marker in a pasted part.
 
 ## Improving an old video's listing
 
@@ -161,7 +173,7 @@ When the video is already published:
 
 ## Ground rules
 
-- Take every fact and timestamp from the transcript. Mark anything unconfirmed with [CHECK].
+- Take every fact and timestamp from the transcript. Mark anything unconfirmed with [CHECK], in the parts that are not pasted onto YouTube.
 - Do not add keywords the video does not cover. Misleading metadata breaks YouTube's policies and brings viewers who leave.
 - Do not promise rankings or views.
 - Keep a consistent voice with the channel brief.

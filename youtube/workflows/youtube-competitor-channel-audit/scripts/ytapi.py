@@ -4,11 +4,13 @@
 Standard library only. Python 3.8+.
 
 The same file is copied into each workflow's scripts folder so that every
-workflow folder can be installed on its own. If you change it, change both.
+workflow folder can be installed on its own. If you change it, change every copy.
 
 What it does:
   - Reads the API key from the YOUTUBE_API_KEY environment variable.
-  - Counts quota units as it goes and stops before a budget is passed.
+  - Counts quota units and searches as it goes and stops before a budget is passed.
+    YouTube counts searches apart from everything else: 100 searches a day, and
+    10,000 units a day for all other calls (Google's quota page, read 2026-12-25).
   - Never prints the key, in output or in error messages.
 """
 from __future__ import annotations
@@ -23,9 +25,10 @@ import urllib.request
 from datetime import datetime, timezone
 
 API_ROOT = "https://www.googleapis.com/youtube/v3/"
-DAILY_QUOTA = 10_000
-UNIT_COST = {"search": 100}   # every other read used here costs 1 unit
-DEFAULT_COST = 1
+DAILY_QUOTA = 10_000      # units a day, shared by every call except search
+DAILY_SEARCHES = 100      # search.list has its own allowance of calls a day
+SEARCH = "search"
+DEFAULT_COST = 1          # every other read used here costs 1 unit
 PAGE_SIZE = 50
 
 SETUP_HINT = (
@@ -63,7 +66,8 @@ class ApiError(Exception):
     def advice(self) -> str:
         """A plain-language next step for the common failures."""
         if self.reason in ("quotaExceeded", "dailyLimitExceeded", "rateLimitExceeded"):
-            return "The daily quota is used up. It resets at midnight Pacific Time. Run again then, or lower --max-searches."
+            return ("A daily allowance is used up: 10,000 units, or 100 searches, which YouTube counts apart. "
+                    "Both reset at midnight Pacific Time. Run again then, or run fewer searches.")
         if self.reason in ("keyInvalid", "badRequest") and "API key" in self.message:
             return "The API key was rejected. Check that it was copied in full."
         if self.reason in ("accessNotConfigured", "forbidden", "SERVICE_DISABLED") or self.status == 403:
@@ -280,12 +284,15 @@ def channel_row(channel: dict) -> dict:
 class YouTube:
     """Thin client. `fetch` can be replaced in tests with a function(url) -> dict."""
 
-    def __init__(self, key: str | None = None, budget: int | None = None, fetch=None, pause: float = 0.05):
+    def __init__(self, key: str | None = None, budget: int | None = None, fetch=None, pause: float = 0.05,
+                 search_budget: int | None = DAILY_SEARCHES):
         self.key = key if key is not None else os.environ.get("YOUTUBE_API_KEY", "").strip()
         if not self.key:
             raise MissingKey(SETUP_HINT)
-        self.budget = budget
+        self.budget = budget                  # most units this run may spend; None for no limit
+        self.search_budget = search_budget    # most searches this run may make
         self.units = 0
+        self.searches = 0
         self.calls = 0
         self.pause = pause
         self._fetch = fetch or http_get_json
@@ -293,16 +300,25 @@ class YouTube:
     # -- low level ---------------------------------------------------------
 
     def get(self, resource: str, **params) -> dict:
-        cost = UNIT_COST.get(resource, DEFAULT_COST)
-        if self.budget is not None and self.units + cost > self.budget:
+        is_search = resource == SEARCH
+        if is_search:
+            if self.search_budget is not None and self.searches + 1 > self.search_budget:
+                raise BudgetExceeded(
+                    f"Stopped before another search: {self.searches} of the {self.search_budget} searches "
+                    "allowed for this run are used."
+                )
+        elif self.budget is not None and self.units + DEFAULT_COST > self.budget:
             raise BudgetExceeded(
-                f"Stopped before spending {cost} more unit(s): {self.units} of the {self.budget}-unit budget are used."
+                f"Stopped before spending {DEFAULT_COST} more unit(s): {self.units} of the {self.budget}-unit budget are used."
             )
         clean = {k: v for k, v in params.items() if v is not None and v != ""}
         clean["key"] = self.key
         url = API_ROOT + resource + "?" + urllib.parse.urlencode(clean)
         data = self._fetch(url)
-        self.units += cost
+        if is_search:
+            self.searches += 1
+        else:
+            self.units += DEFAULT_COST
         self.calls += 1
         if self.pause:
             time.sleep(self.pause)
@@ -333,7 +349,7 @@ class YouTube:
         elif kind == "user":
             data = self.get("channels", part=parts, forUsername=value)
         if not data.get("items"):
-            # Custom URLs and plain names have no direct lookup. Search costs 100 units.
+            # Custom URLs and plain names have no direct lookup. A search uses one of the day's 100.
             if kind in ("custom", "search", "handle", "user"):
                 found = self.get("search", part="snippet", type="channel", q=value.lstrip("@"), maxResults=1)
                 hits = found.get("items", [])
@@ -384,7 +400,7 @@ class YouTube:
 
     def search_video_ids(self, query: str, max_results: int = 20, region: str | None = None,
                          language: str | None = None) -> list[str]:
-        """Video IDs for a search, in rank order. 100 units per call."""
+        """Video IDs for a search, in rank order. Uses one of the day's 100 searches."""
         data = self.get("search", part="snippet", type="video", q=query, order="relevance",
                         maxResults=min(max_results, PAGE_SIZE), regionCode=region,
                         relevanceLanguage=language, safeSearch="none")
@@ -422,4 +438,5 @@ class YouTube:
         return out
 
     def quota_line(self) -> str:
-        return f"Quota used this run: {self.units} units in {self.calls} calls (daily allowance is {DAILY_QUOTA:,})."
+        return (f"Quota used this run: {self.units} of {DAILY_QUOTA:,} daily units and "
+                f"{self.searches} of {DAILY_SEARCHES} daily searches, in {self.calls} calls.")

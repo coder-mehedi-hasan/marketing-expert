@@ -8,10 +8,10 @@ The viewer wants to do a task.
 
 | Beat | Content |
 |---|---|
-| Hook | Show the finished result first. Say what they need and how long it takes. |
+| Hook | Show the finished result first, then the four hook beats from SKILL.md. Say how long the task takes if the user gave a time. |
 | Setup | Only what is required to begin: tools, files, settings. Keep it under 30 seconds. |
 | Steps | One step per segment. Say why the step matters, do it on screen, show the result. |
-| Common mistake | The error most people make, and the fix. Place it where it occurs in the task. |
+| Common mistake | An error people make at this point, and the fix. Place it where it occurs in the task. Call it "the most common" only if the user has a source for that. |
 | Result | The finished thing again, now that they know how it was made. |
 | Next | One video that takes the skill further. |
 

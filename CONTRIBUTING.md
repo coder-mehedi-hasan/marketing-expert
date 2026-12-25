@@ -4,7 +4,7 @@ This is a free library of marketing skills and workflows for AI agents. Marketer
 
 ## Ways to help
 
-1. **Build a mapped need.** Each area has a `NEEDS.md` file that lists what is not built yet: [YouTube](youtube/NEEDS.md), [Facebook](facebook/NEEDS.md).
+1. **Build a mapped need.** [ROADMAP.md](ROADMAP.md) is the build list for every area. YouTube and Facebook also have a detailed map: [YouTube](youtube/NEEDS.md), [Facebook](facebook/NEEDS.md).
 2. **Report a bug.** A script fails, a platform limit is out of date, or a skill gives advice that is wrong.
 3. **Improve a skill.** Clearer instructions, a better example, a case the skill misses.
 4. **Start a new area.** Email, SEO, LinkedIn, TikTok and others are open. Write the `NEEDS.md` map for the area first, then build from it.
@@ -60,7 +60,7 @@ Copy an existing skill as your starting point. [youtube-title-writer](youtube/sk
 1. **Free to run.** Official free APIs, public pages and the user's own exports. Nothing that needs a paid data tool.
 2. **Original work.** Write the method in your own words, from your own practice. Do not copy text from paid products, courses or other people's skills. Contribute only what you have the right to release under the MIT license.
 3. **Honest about the data.** Say what each number can and cannot show. Do not invent search volumes or estimate a competitor's private metrics.
-4. **Named for its area.** The folder and the `name` field start with the area, such as `youtube-` or `facebook-`, and match each other.
+4. **Named for its area.** The folder and the `name` field start with the area, such as `youtube-`, `content-` or `seo-`, and match each other.
 5. **Ends in a deliverable.** Each run produces something a person can act on: a brief, a report, a sheet or a checked listing.
 
 ## Rules for scripts
@@ -69,7 +69,12 @@ Copy an existing skill as your starting point. [youtube-title-writer](youtube/sk
 - **Every script has tests.** Put a `test_*.py` file beside the script. Tests must pass with no network and no API key. For code that calls an API, test against a stand-in that returns canned responses. [test_topic_plan.py](youtube/workflows/youtube-topic-plan/scripts/test_topic_plan.py) shows how.
 - **Scripts count, the agent judges.** Put limits, timings and arithmetic in code. Leave fit, relevance and recommendations to the instructions in `SKILL.md`.
 - **Keys stay out of the repository.** Read keys from an environment variable. Never print one, save one to a file or commit one.
-- **`ytapi.py` is shared.** The two YouTube workflows each carry an identical copy so that each folder works alone. If you change one copy, make the same change to the other. `./run_tests.sh` fails when they differ.
+- **Shared modules are copied, not imported across folders.** Each tool must work when its folder is installed alone, so a module that several tools need is copied into each one. If you change one copy, make the same change to every copy. `./run_tests.sh` fails when they differ.
+  - `ytapi.py`: the YouTube Data API client, in every YouTube workflow that calls the API.
+  - `sitecrawl.py` and `test_sitecrawl.py`: the site crawler, in every tool that reads a website.
+  - `gscexport.py` and `test_gscexport.py`: the reader for Search Console and analytics exports, in every tool that takes one. It matches columns by keyword, tells two periods apart, and never reads a missing number as zero.
+- **Crawl politely.** A tool that fetches pages uses `sitecrawl.py`: one request at a time with a pause, robots.txt obeyed, GET and HEAD only, no forms, no cookies, no login. The default User-Agent names no person or company.
+- **Say where a rule comes from.** A limit that a search engine documents is cited with the page and the date it was read, in [SOURCES.md](SOURCES.md). Anything else is called a rule of thumb, in the script and in the report.
 
 ## Send a pull request
 

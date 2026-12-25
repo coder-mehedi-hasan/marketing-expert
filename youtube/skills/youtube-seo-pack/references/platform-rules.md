@@ -22,8 +22,8 @@ Limits and rules that the listing must meet. The hard limits table was checked a
 ## Links
 
 - Links in a description become clickable only when the channel meets YouTube's requirements for that feature. After publishing, check that links on the live video can be clicked.
-- Links in Shorts descriptions and in comments are not clickable.
-- Use `https` links and tag links to your own site with UTM parameters.
+- On Shorts, links in the description and in the comments are not clickable. On a long video, a link in the pinned comment can be clicked.
+- Use `https` links and tag links to your own site with UTM parameters. Links to YouTube itself need no tags.
 
 ## Chapters: why they sometimes do not appear
 

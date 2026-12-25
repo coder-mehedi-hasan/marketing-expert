@@ -7,7 +7,7 @@ Every measure, where it comes from, what it cannot tell you, and how to change i
 | Data | Source | Cost |
 |---|---|---|
 | Searches people type | YouTube's search-box suggestions | Free, no key |
-| Videos that rank | YouTube Data API, `search.list` | 100 units per search |
+| Videos that rank | YouTube Data API, `search.list` | 1 search each, of the 100 YouTube allows a day |
 | Views, age, length | YouTube Data API, `videos.list` | 1 unit per 50 videos |
 | Channel size | YouTube Data API, `channels.list` | 1 unit per 50 channels |
 | Comments | YouTube Data API, `commentThreads.list` | 1 unit per video |
@@ -77,6 +77,8 @@ score = 100 x (0.45 x demand rank
 
 Demand rank is the topic's position among the topics in this run, from 0 for the least demand to 1 for the most. It is a rank, not a share, so one very large topic does not flatten the rest.
 
+A rank has a weakness: a topic that almost nobody watches still gets some demand rank, and it often has many open places, so it can score well. The `low demand` flag covers this. A topic is flagged when its on-topic views a month are under a tenth of the median for the run (with at least four topics). The flag does not change the score. It tells the reader to move the topic down by hand.
+
 The score orders topics within one run. It is not comparable between runs, and a score of 70 does not mean a 70 percent chance of anything.
 
 ## Changing the method
@@ -89,6 +91,7 @@ The constants are at the top of `scripts/topic_plan.py`:
 | `STALE_MONTHS` | 24 | Fast-moving topics such as software: try 12. Evergreen topics: try 36. |
 | `SMALL_CHANNEL_SUBS` | 10,000 | Set it near the user's own channel size. |
 | `MERGE_OVERLAP` | 5 | Raise to 7 to keep closer searches apart. |
+| `LOW_DEMAND_SHARE` | 0.10 | The share of the run's median demand below which a topic is flagged. Raise to 0.25 to flag more. |
 | `PREFIXES`, `SUFFIXES` | English question words | Replace for other languages. |
 
 After changing constants, rerun the `score` step. It costs no quota.

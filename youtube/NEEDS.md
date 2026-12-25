@@ -2,7 +2,7 @@
 
 The full map of jobs a marketer does on YouTube, from "should we have a channel" to "which video brought revenue". Each job becomes one free skill or one free workflow in this folder.
 
-**79 needs: 61 skills, 18 workflows.**
+**81 needs: 62 skills, 19 workflows.**
 
 ## How to read this
 
@@ -25,6 +25,17 @@ The full map of jobs a marketer does on YouTube, from "should we have a channel"
 | 25 + 26 | Hook and script writer | Skill | The first 30 seconds decide whether anyone stays. |
 | 36 | YouTube SEO pack | Skill | Turns a finished video into a complete listing. |
 | 52 | Retention curve analysis | Skill | Closes the loop: what to change in the next video. |
+
+## Second pack (3 workflows, 1 skill)
+
+**Status: built on 2026-12-25.** These came from the [roadmap](../ROADMAP.md). Needs 80 and 81 are new and are not in the tables below.
+
+| # | Name | Type | What it answers |
+|---|---|---|---|
+| 15 | Outlier topic finder | Workflow | Which topics beat the usual result on several small channels. |
+| 78 | Sponsorship tracker | Workflow | Which kinds of brands sponsor channels in a niche, and at what channel size. |
+| 80 | Caption coverage audit | Workflow | Which published videos have no captions, and which to caption first. Need 38 covers errors inside existing captions. |
+| 81 | Repetition audit across videos | Skill | Which videos promise the same answer or repeat the same passages. Need 30 covers one transcript. |
 
 ---
 
@@ -218,7 +229,7 @@ Paid workflow products run on paid data APIs. Every workflow here runs on free s
 
 | Source | Cost | Used for | Limit to know |
 |---|---|---|---|
-| YouTube Data API v3 | Free with a Google Cloud key | Channels, videos, stats, comments, search results | 10,000 units a day. A search costs 100 units; most other reads cost 1. |
+| YouTube Data API v3 | Free with a Google Cloud key | Channels, videos, stats, comments, search results | Searches: 100 a day. Everything else: 10,000 units a day, and most reads cost 1. |
 | Uploads playlist (`playlistItems.list`) | Free, 1 unit | Listing every video on a channel | Use this instead of search to save quota. |
 | Channel RSS feed | Free, no key | A channel's latest 15 videos | No view counts. |
 | YouTube autocomplete suggestions | Free, no key | Keyword ideas | Unofficial endpoint; keep request volume low. |

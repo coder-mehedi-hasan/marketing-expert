@@ -30,16 +30,19 @@ Useful if available: the traffic source split, and the summary figures Studio sh
 
 ## Step 1: get the numbers
 
-If there is a CSV or typed points, save them to a file and run the script below. `scripts/` is inside this skill's folder. Run the script by its full path from the user's working folder, so their files stay where they expect them.
+If there is a CSV or typed points, save them to a file and run the script below. Run it from the user's working folder, so their files stay where they expect them. `SKILL_DIR` in the command stands for the folder that holds this SKILL.md: put the full path in its place and keep the quotes, because folder names often contain spaces.
 
 ```bash
-python3 scripts/analyze_retention.py retention.csv --duration 12:34
+python3 "SKILL_DIR/scripts/analyze_retention.py" retention.csv --duration 12:34 --sections "0:25,1:10,2:00,4:30"
 ```
+
+`--sections` is optional and takes the times where the video's sections start, from the chapter list or the script. With it, the script reports how many points each section lost and whether that was fast, usual or slow for this video. Without it, the video is cut into ten equal parts. Use it whenever section times are known, because it ties the numbers to the content.
 
 The script detects the columns, accepts positions as seconds, clock times or percentages of the video, and reports:
 
-- Retention at the start, at 0:30, and at 25, 50 and 75 percent of the video
-- Approximate average percentage viewed
+- Retention at the start, at 0:30, and at 25, 50 and 75 percent of the video, with clock times
+- Approximate average percentage viewed and average view duration
+- Loss by section: points lost in each part of the video and its pace against the rest
 - The steepest drops, with start time, end time and points lost
 - Rises, where viewers rewatched or skipped to
 - The longest stretch that held steady
@@ -63,7 +66,9 @@ Read `references/reading-the-curve.md` for the meaning of each shape. In brief:
 
 ## Step 3: match each moment to the content
 
-For every drop, rise and flat stretch the script reported, look up that timestamp in the transcript and write down what was being said and shown. Then diagnose it. Typical causes of a drop:
+Start with the opening: the script reports the points lost by 0:30 on its own line, and it is usually the largest loss in the video. Then take every section marked fast, and every drop, rise and flat stretch the script reported. A section marked fast with no sharp drop inside it is a slow leak: viewers left steadily through it, which the drop list alone does not show.
+
+For each one, look up the time in the transcript and write down what was being said and shown. Then diagnose it. Typical causes of a drop:
 
 - A long introduction, greeting or channel plug before the content
 - Repeating a point already made
@@ -86,21 +91,21 @@ If the cause cannot be determined from the material, say so and name what would 
 
 Before recommending changes, check how far the curve can be trusted:
 
-- **Few views**: a curve built on a small number of views is noisy. One viewer leaving shows as a visible step. Treat a low-view curve as a hint and say so.
+- **Few views**: a curve built on a small number of views is noisy. One viewer leaving shows as a visible step. Treat a low-view curve as a hint and say so. As a rough guide, not a YouTube rule: under about 500 views is low confidence, 500 to 5,000 is medium, and above that is high when the data is an export. Drop one level for typed points or a screenshot.
 - **Traffic source**: viewers from search often skip to the answer and leave once they have it. Viewers from recommendations decide in the first seconds. A video with mostly search traffic will show more skipping, and that is not a fault.
 - **Length**: longer videos hold a lower percentage but can earn more total watch time. Do not compare the percentage of a 20-minute video with that of a 4-minute one.
-- **Normal decline**: every video loses viewers over time. Judge a video against the channel's own typical curve, not against a flat line.
+- **Normal decline**: every video loses viewers over time. Judge a video against the channel's own typical curve, not against a flat line. With only one video there is no typical curve yet: compare the sections of this video with each other, say that no baseline exists, and keep the key numbers as the baseline for the next one.
 
 Do not quote industry benchmarks for "good" retention. They vary too much by niche, length and source to be useful. Compare the video with the channel's other videos of similar length.
 
 ## Step 5: recommend
 
-Give two kinds of recommendation and keep each list short. Three well-evidenced actions get done. Fifteen do not.
+Give two kinds of recommendation and keep each list short: up to three actions in each, most valuable first. Three well-evidenced actions get done. Fifteen do not. If more would help, name the rest in one closing line.
 
 **For this video** (it is already published):
 
 - Add or rename chapters so viewers can jump to the part they want
-- Trim a dead section using the editor in Studio, if the drop is severe and the section is removable
+- Trim a dead section using the editor in Studio, if the drop is severe and the section is removable. A trim moves every later moment earlier, so give the new chapter times and say that timestamps in the description, pinned comment and cards need updating after the cut
 - Change the title or thumbnail when the early drop points to a mismatch, ideally through Test and Compare
 - Pin a comment with the timestamp of the key moment
 
@@ -118,6 +123,8 @@ When the user has data for several videos, run the script for each and build one
 
 ## Output
 
+Save as `retention-report.md` using this template.
+
 ```markdown
 # Retention report: [video title]
 
@@ -134,6 +141,7 @@ Confidence: [high / medium / low], because [views, data quality].
 | 75% ([m:ss]) | ...% |
 | End | ...% |
 | Average percentage viewed (approx.) | ...% |
+| Average view duration (approx.) | [m:ss] |
 
 ## What the curve shows
 [Two or three sentences: the overall shape and the single biggest issue.]
@@ -143,6 +151,8 @@ Confidence: [high / medium / low], because [views, data quality].
 |---|---|---|---|
 | 0:00 to 0:30 | lost ... points | ... | ... |
 | ... | ... | ... | ... |
+
+[One row for the opening, split in two if the content changes inside it, then one for each fast section, drop and rise.]
 
 ## What worked
 [The stretch that held, or the moment viewers replayed, and why.]

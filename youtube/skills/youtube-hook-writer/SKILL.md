@@ -19,6 +19,9 @@ Then make sure you have:
 2. **What the video covers**: script, outline or summary, including the best moment or result.
 3. **Proof available**: a result, a demonstration, a number with a source, relevant experience.
 4. **Who is on screen** and what can be shown: face, screen recording, product, location.
+5. **How long the video is and where viewers will come from** (search, recommendations, Shorts, an email list). Both change the hook: a searcher wants the answer confirmed, and a short video needs a shorter opening.
+
+Ask once for anything missing. If no answer comes, write the hooks anyway and list what you assumed under "Open questions".
 
 If there is no title yet, write hooks against the video's main promise and note that the hook should be rechecked once the title is final.
 
@@ -28,7 +31,7 @@ A strong hook does four things in order. Timings are a guide for a video of five
 
 | Beat | Time | Job |
 |---|---|---|
-| **1. Confirm the click** | 0:00 to 0:05 | Say or show the exact thing the title and thumbnail promised. Use the same words. |
+| **1. Confirm the click** | 0:00 to 0:05 | Say or show the main thing the title and thumbnail promised: the subject and the result. Use the same words. |
 | **2. Raise the stakes** | 0:05 to 0:15 | Why this matters to the viewer now: what it costs to get wrong, or what they gain. |
 | **3. Show proof** | within the first 20 seconds | Why believe this. Show the result, the demo or the evidence. Showing beats claiming. |
 | **4. Preview and open a loop** | 0:15 to 0:30 | What is coming, and one thing to wait for. Then start. |
@@ -38,11 +41,12 @@ Then begin the content. Do not add a logo animation, a welcome, a channel introd
 ## Writing rules
 
 - **First sentence of 12 words or fewer.** It should make sense with no context.
-- **About 75 spoken words for 30 seconds.** Natural speech runs near 150 words a minute. Count the words: a hook that reads fine on paper often runs 50 seconds aloud.
-- **Echo the title.** Every important word in the title should be said or shown in the first 15 seconds. This is the "right place" signal.
+- **About 75 spoken words for 30 seconds: 65 to 85 is fine.** Natural speech runs near 150 words a minute. Count the words: a hook that reads fine on paper often runs 50 seconds aloud.
+- **Write figures the way they are said.** "$2,800" is one word on paper and five aloud ("two thousand eight hundred dollars"). Spell figures out in the Says column, so the word count is true and the presenter does not stumble.
+- **Echo the title.** The main promise comes in the first 5 seconds (beat 1). Every other important word in the title should be said or shown by 15 seconds. This is the "right place" signal.
 - **Speak to one person.** Use "you". Cut "hey guys", "in this video I'm going to" and "before we start".
 - **Change the picture often.** Plan a visual change every few seconds: a cut, a zoom, on-screen text, a clip of the result. A static shot through the whole hook feels slow even with good words.
-- **Use real proof only.** A statistic needs a source the user can name. Never invent a number, a customer or a result.
+- **Use real proof only.** A statistic needs a source the user can name. Never invent a number, a customer or a result. If the user's own numbers do not agree with each other, do not pick one quietly: use the figure they stated most directly and list the conflict under "Open questions".
 - **Open one loop.** Tease one specific thing that arrives later ("the third fix takes ten seconds and almost nobody uses it"). The video must pay it off.
 
 ## Hook types
@@ -63,7 +67,7 @@ For a search-led video, favour Result first, Problem or Demonstration. A searche
 
 ## Output
 
-Write each hook as a two-column table so the editor sees words and pictures together.
+Save as `hooks.md`. Write each hook as a table so the editor sees words and pictures together. The Says column holds only the words to be spoken. Put notes, sources and anything to confirm under the table, where nobody will read them aloud or count them.
 
 ```markdown
 # Hooks: [video title]
@@ -93,9 +97,12 @@ Best moment in the video: [the payoff to tease].
 ## Recommendation
 Use [X] because [reason tied to the viewer and the traffic source].
 Film [Y] as a spare opening if time allows, so the editor can swap it.
+
+## Open questions
+- [What you assumed, facts to confirm before filming, numbers that conflict. "None" if nothing.]
 ```
 
-Count the words for each hook instead of estimating. If a shell is available, save the spoken lines to a file and run `wc -w` on it, since counting by eye is unreliable.
+Count the words for each hook instead of estimating. If a shell is available, save the spoken lines to a file and run `wc -w` on it, since counting by eye is unreliable. `wc -w` counts "$2,800" as one word, which is the reason to spell figures out first.
 
 ## Reviewing an existing opening
 

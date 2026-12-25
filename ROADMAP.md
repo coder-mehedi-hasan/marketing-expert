@@ -1,0 +1,181 @@
+# Roadmap
+
+The aim: a free tool for every job that paid marketing workflow products do, with results as close to the paid ones as free data allows.
+
+This file is the build list. It shows each job, the free tool that does it here, and how far free data can take it. Pick any row marked "Not built" and open an issue to claim it.
+
+## How to read the tables
+
+**Status**
+
+- **Built**: in the repository, with tests.
+- **Partly**: an existing tool covers some of the job. The row says what is missing.
+- **Not built**: open for anyone.
+
+**Free data**: how close a free version can get to one built on paid data.
+
+- **Full**: the data is public or the user's own. A free tool can do the whole job.
+- **Partial**: free data covers the user's own site or account well, and competitors or search volumes less well. The tool must say which numbers are missing.
+- **Weak**: the key data has no free source. The tool works from what the user collects by hand, and says so.
+
+The names in the "Free tool here" column are proposals. The notes on free data are a plan: each source is checked again when its tool is built. [SOURCES.md](SOURCES.md) records what was checked and when.
+
+## Where the list comes from
+
+The reference is the public catalog of MarketSplash (marketsplash.com), read on 2026-12-25: 33 paid workflows and a library of 388 skills in 12 groups. Only its public pages were read. The names of its tools tell us which jobs marketers pay for. Every method, script and sentence in this repository is written from scratch. Nothing from that product is copied or downloaded, and [CONTRIBUTING.md](CONTRIBUTING.md) holds every contributor to the same rule.
+
+The list will grow past this one catalog. Any marketing job with a free data source belongs here.
+
+## The 33 workflow jobs
+
+Five built, 28 open. They are grouped by the data they need, because that decides how close a free version can get. The order to build them in is under [Build order](#build-order): content tools come first.
+
+### 1. Site crawl
+
+The shared crawler, [sitecrawl.py](content/workflows/content-blog-audit/scripts/sitecrawl.py), is built: it is written with Python's standard library and reads any public site, so these can match a paid version. Copy it into a new tool unchanged. One limit applies to all six: the standard library does not run JavaScript, so pages that build their content in the browser are read as empty.
+
+| Job | Free tool here | Status | Free data | What free data can and cannot do |
+|---|---|---|---|---|
+| Technical SEO audit | `seo-technical-audit` | Not built | Full | Status codes, redirects, titles, meta tags, canonical tags, robots.txt, sitemaps, headings and broken links from a crawl. Speed from the PageSpeed Insights API. |
+| Redirect chain audit | `seo-redirect-chain-audit` | Not built | Full | Follows each redirect hop by hop and reports chains, loops and mixed protocols. |
+| Internal linking plan | `seo-internal-linking-plan` | Not built | Full | Builds the link graph from a crawl: orphan pages, deep pages, anchor text. Which pages deserve more links comes from the user's Search Console export. |
+| llms.txt builder | `seo-llms-txt-builder` | Not built | Full | Reads the sitemap and page titles, drafts the file and checks its format. |
+| Landing page audit | `conversion-landing-page-audit` | Not built | Full | Reads the page: headline, offer, proof, form, calls to action, speed. Conversion rates come only from the user's own analytics. |
+| Site audit for AI answer engines | `ai-visibility-site-audit` | Not built | Full | Crawler access in robots.txt, structured data, passages that answer a question directly, facts stated plainly. Whether AI tools cite the site is a different job: see group 5. |
+
+### 2. The user's own search data
+
+Search Console shows clicks and queries for the user's own site at no cost. No free source shows a competitor's traffic or exact Google search volumes, so every tool in this group says which numbers it lacks.
+
+| Job | Free tool here | Status | Free data | What free data can and cannot do |
+|---|---|---|---|---|
+| Blog audit | [content-blog-audit](content/workflows/content-blog-audit/) | Built | Partial | Joins a crawl of the blog with the Search Console export and gives every post one decision: keep, refresh, expand, retitle, merge, remove or review. Finds posts losing clicks, thin and old posts, near-duplicates and posts competing for one query. No search volumes, and links from other sites only when the user adds the linked pages export. |
+| Content refresh plan | [content-refresh-plan](content/workflows/content-refresh-plan/) | Built | Partial | Compares two periods of the Search Console export, and last year when given, says what happened to each falling page (lost position, fewer searches, fewer clicks in the same place, gone, or a slow fade over the year), reads the pages and writes one brief per page plus a schedule. No rival pages, no search volumes, no forecast. |
+| Keyword research | `seo-keyword-research` | Not built | Partial | Autocomplete suggestions, the user's Search Console queries, Bing Webmaster keyword data, and a Google Trends export for direction. Volumes are ranges or relative, never exact. |
+| Topic cluster map | `seo-topic-cluster-map` | Not built | Partial | Groups a keyword list by meaning and by the pages that already rank. Same volume limit as keyword research. |
+| Topic research plan | [content-topic-research-plan](content/workflows/content-topic-research-plan/) | Built | Partial | Collects the questions people ask from Google's search suggestions, Stack Exchange, the user's own support and sales questions and their Search Console queries. Groups them into topics, compares each with the pages the site already has, and writes one brief per topic plus a schedule. No search volumes and no difficulty scores: it shows where each question was seen instead. |
+| Content gap analysis | [content-gap-analysis](content/workflows/content-gap-analysis/) | Built | Partial | Reads up to five rival sites from their sitemaps and public pages, slowly and within their robots.txt, groups their pages into topics, and checks what the user's site has on each. Lists what only the user has, and writes one brief per chosen topic plus a schedule. It shows what rivals published, not what they rank for or how much traffic they get: no free source shows either. |
+| Social content calendar | `social-content-calendar` | Not built | Full | Built from the user's own topics, past posts and results. Needs no outside data. |
+
+### 3. Public web research
+
+These read pages anyone can open. There is no free search results API (see [SOURCES.md](SOURCES.md)), so steps that need a search use the agent's own web search, or pages the user pastes.
+
+| Job | Free tool here | Status | Free data | What free data can and cannot do |
+|---|---|---|---|---|
+| Competitor teardown | `research-competitor-teardown` | Not built | Partial | Public pages: site, pricing, product pages, job posts, changelog, reviews. No private numbers. |
+| Pricing page benchmark | `research-pricing-page-benchmark` | Not built | Full | Reads public pricing pages: plans, limits, units, free tiers, what each page puts first. |
+| Competitor ad teardown | `ads-competitor-ad-teardown` | Not built | Partial | The public ad libraries of Meta and Google, read by hand or through the agent's browser. Spend and results are not public. |
+| Rival content tracker | `content-rival-tracker` | Not built | Full | Sitemaps and RSS feeds, compared between two dates. |
+| Review mining report | `research-review-mining` | Not built | Partial | Reviews the user exports or pastes, and public review pages where the site's terms allow reading them. |
+| Positioning evidence report | `brand-positioning-evidence` | Not built | Partial | Customer words from reviews, interviews and sales calls the user supplies, set against competitors' public claims. |
+| Podcast guest shortlist | `outreach-podcast-shortlist` | Not built | Full | The free Podcast Index API and public feeds: active shows, recent guests, episode dates. |
+| Outreach prospect pack | `outreach-prospect-pack` | Not built | Partial | Public pages only. No free source gives verified contact details, so the pack lists where to look. |
+| Plan to get onto "best of" lists | `outreach-listicle-plan` | Not built | Partial | List pages found with the agent's own web search, or pasted by the user. |
+| Google Ads campaign plan | `ads-google-campaign-plan` | Not built | Partial | Structure, match types, negatives and ad copy from the user's own account exports. Bid and volume figures need a Google Ads account. |
+
+### 4. Reddit
+
+Reddit's Data API has had a free tier for non-commercial use. Its access rules have changed often and reports on its current state disagree, so check Reddit's own terms before building any of these.
+
+| Job | Free tool here | Status | Free data | What free data can and cannot do |
+|---|---|---|---|---|
+| Reddit listening report | `reddit-listening-report` | Not built | Partial | Posts and comments that mention a topic, brand or problem, grouped by theme. |
+| Reddit thread opportunities | `reddit-thread-opportunities` | Not built | Partial | Recent threads where a useful answer is still missing, with each community's rules on self-promotion. |
+| Subreddit map | `reddit-subreddit-map` | Not built | Partial | Communities where the audience talks, with size, activity and rules. |
+| Reddit AI citation report | `reddit-ai-citation-report` | Not built | Weak | Which threads AI tools cite cannot be measured for free. Same method as group 5. |
+
+### 5. AI answers
+
+No free API returns what ChatGPT, Gemini or Perplexity say to the public. The free method: the user runs a fixed set of prompts by hand and pastes the answers, and the tool counts mentions, facts and cited sources. It is slower than a paid tracker and covers fewer prompts.
+
+| Job | Free tool here | Status | Free data | What free data can and cannot do |
+|---|---|---|---|---|
+| AI prompt set | `ai-visibility-prompt-set` | Not built | Full | Writes the prompts from customer questions, Search Console queries and sales notes. Needs no outside data. |
+| AI visibility audit | `ai-visibility-audit` | Not built | Weak | Counts brand mentions and citations in pasted answers. |
+| AI brand facts audit | `ai-visibility-brand-facts` | Not built | Weak | Checks pasted answers against a fact sheet the user supplies. |
+| Citation gap analysis | `ai-visibility-citation-gap` | Not built | Weak | Lists the sources AI answers cite for competitors and not for the user, from pasted answers. |
+
+### 6. Links
+
+| Job | Free tool here | Status | Free data | What free data can and cannot do |
+|---|---|---|---|---|
+| Backlink gap report | `seo-backlink-gap` | Not built | Weak | No free index matches the paid link indexes. Common Crawl publishes a free graph of which domains link to which, so a free version can list domains that link to competitors and not to the user. It cannot show pages, anchor text or link quality. Bing Webmaster Tools adds link data for the user's own verified site. |
+
+### 7. YouTube
+
+| Job | Free tool here | Status | Free data | What free data can and cannot do |
+|---|---|---|---|---|
+| YouTube topic plan | [youtube-topic-plan](youtube/workflows/youtube-topic-plan/) | Built | Partial | YouTube publishes no search volumes. Demand is read from the views of the videos that rank. |
+
+## YouTube and video
+
+The reference catalog has 18 video skills and two more YouTube skills filed under research. Six of the 18 are covered here, and both of the research ones.
+
+| Job | Free tool here | Status |
+|---|---|---|
+| Topics that did unusually well on several small channels | [youtube-outlier-topic-finder](youtube/workflows/youtube-outlier-topic-finder/) | Built |
+| Where a channel's videos repeat themselves | [youtube-repetition-audit](youtube/skills/youtube-repetition-audit/) | Built |
+| Which kinds of brands sponsor channels in a niche | [youtube-sponsorship-tracker](youtube/workflows/youtube-sponsorship-tracker/) | Built |
+| Which published videos have no captions | [youtube-caption-audit](youtube/workflows/youtube-caption-audit/) | Built |
+| Competitor channels compared | [youtube-competitor-channel-audit](youtube/workflows/youtube-competitor-channel-audit/) | Built |
+| Titles, descriptions and chapters for search | [youtube-seo-pack](youtube/skills/youtube-seo-pack/) | Built |
+| Where viewers stop watching | [youtube-retention-analysis](youtube/skills/youtube-retention-analysis/) | Built |
+| Video scripts | [youtube-script-writer](youtube/skills/youtube-script-writer/), [youtube-hook-writer](youtube/skills/youtube-hook-writer/) | Built |
+
+Not built, all planning jobs that need no outside data:
+
+| Job | Proposed name |
+|---|---|
+| Check what a video says with the sound off | `video-sound-off-check` |
+| Plan dubbing, language by language | `video-dubbing-plan` |
+| Split next month's videos between LinkedIn and YouTube | `video-b2b-channel-split` |
+| Scene plan for an explainer video | `video-explainer-plan` |
+| Review and sign-off process tied to the published file | `video-approval-process` |
+| Split a budget between making videos and promoting them | `video-distribution-budget` |
+| Turn an edit you like into a reusable template guide | `video-edit-template` |
+| Decide which videos suit an AI avatar | `video-ai-avatar-fit` |
+| Split a budget between AI and human creators | `video-ai-creator-budget` |
+| Keep shots consistent across an AI-made product ad | `video-ai-continuity-plan` |
+| Decide which product shots need real footage | `video-real-footage-plan` |
+| Choose a video model for each shot, with costs | `video-generation-cost-plan` |
+
+This repository also has four YouTube tools with no counterpart in the reference catalog: the [channel strategy brief](youtube/skills/youtube-channel-strategy-brief/), the [title writer](youtube/skills/youtube-title-writer/), the [thumbnail brief](youtube/skills/youtube-thumbnail-brief/) and the [hook writer](youtube/skills/youtube-hook-writer/). More YouTube needs are listed in [youtube/NEEDS.md](youtube/NEEDS.md).
+
+## The 12 skill groups
+
+The reference library's 388 skills, by group, and where the same jobs will live here. The skills are not listed one by one: each area gets its own `NEEDS.md`, written from marketers' real needs, as [youtube/NEEDS.md](youtube/NEEDS.md) and [facebook/NEEDS.md](facebook/NEEDS.md) were.
+
+| Group | Skills in the reference | Folder here | Built here |
+|---|---|---|---|
+| Analytics | 79 | `analytics/` | 0 |
+| Research | 47 | `research/` | 0 (two YouTube research tools live in `youtube/`) |
+| Outreach | 37 | `outreach/` | 0 |
+| Conversion | 33 | `conversion/` | 0 |
+| Content | 29 | `content/` | 4 workflows (the blog audit, the content refresh plan, the topic research plan and the content gap analysis) |
+| Ads | 28 | `ads/` | 0 |
+| AI visibility | 27 | `ai-visibility/` | 0 |
+| SEO | 25 | `seo/` | 0 |
+| Brand | 25 | `brand/` | 0 |
+| Email | 21 | `email/` | 0 |
+| Social | 19 | `facebook/`, `social/` | 0 (80 Facebook needs mapped) |
+| Video | 18 | `youtube/`, `video/` | 6 covered, 12 open |
+
+## Build order
+
+Content comes first. The content tools are the ones a marketer uses every week, so they are built before the technical ones.
+
+1. **Content tools.** In this order: blog audit (built), content refresh plan (built), topic research plan (built), content gap analysis (built), rival content tracker, social content calendar. The blog audit brought two parts that the later tools reuse: the site crawler (`sitecrawl.py`) that reads the posts, and the reader for Search Console exports (`gscexport.py`).
+2. **Site crawl group.** The technical SEO audit, then the other five. They run on the same crawler, and free data matches paid data.
+3. **The rest of the own search data group.** Keyword research and the topic cluster map.
+4. **Public web research group.** Each tool stands alone, so several people can build at once.
+5. **Reddit group**, after checking Reddit's current access rules.
+6. **AI answers group.** Start with the prompt set, which needs no data.
+7. **Backlink gap report**, last: the most work for the weakest data.
+
+## Claim an item
+
+1. Open an issue named after the tool, so two people do not build the same one.
+2. Read [CONTRIBUTING.md](CONTRIBUTING.md) and copy the layout of an existing tool.
+3. Check the tool's free data sources against their official pages, and record the date in [SOURCES.md](SOURCES.md).
+4. Send a pull request that changes the row's status here.

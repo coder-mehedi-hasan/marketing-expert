@@ -19,6 +19,9 @@ Then make sure you have:
 2. **What the video shows.** A script, outline or description. You need to know what real footage, screens or results exist.
 3. **Brand constraints.** Colours, fonts, whether a person appears, any existing thumbnail style.
 4. **Who can be photographed**, and whether custom photos are possible or it must come from video frames and screenshots.
+5. **The viewer**, in one line. Take it from the channel brief, or work it out from the title and say that you did.
+
+Ask once for anything missing. If no answer comes, write the brief anyway and list what you assumed under "Open questions", so the designer knows what to confirm before building.
 
 Useful if available: the channel's best-performing past thumbnails, and screenshots of the videos that currently rank for the target search. If the user provides images, look at them and describe what the competing thumbnails have in common, so the concepts can stand apart.
 
@@ -28,9 +31,9 @@ Useful if available: the channel's best-performing past thumbnails, and screensh
 
 **Readable small.** Most impressions are a few centimetres wide. Judge every concept at small size: can the subject be recognised and the text read? If not, simplify.
 
-**Text is optional and short.** Four words or fewer, large, high contrast. Text should add something the title does not say. If the text repeats the title, remove it or change it.
+**Text is optional and short.** Four words or fewer, large, high contrast. Text should add something the title does not say. If the text repeats the title, remove it or change it. The limit is for text added to the image. Words inside a photo or screenshot do not count, but crop them out unless they can be read at small size.
 
-**Keep clear of the bottom-right corner.** YouTube places the video length there and it will cover whatever sits beneath. The bottom edge can also carry a progress bar for returning viewers. Keep faces and text away from both.
+**Keep clear of the bottom-right corner.** YouTube places the video length there and it will cover whatever sits beneath. The bottom edge can also carry a progress bar for returning viewers. Keep faces and text away from both. YouTube publishes no size for these areas. As a working margin, leave the bottom-right fifth of the width by a sixth of the height empty.
 
 **Show, do not decorate.** The strongest thumbnails show the result, the problem or the object the video is about. Arrows and circles help only when they point at something real that the viewer would otherwise miss.
 
@@ -58,7 +61,7 @@ See `references/concept-types.md` for nine concept types with when each fits.
 
 Three colour variations of one layout are one concept. Make each of the three a different type, for example a result close-up, a before and after split, and a face with an object. This is what makes a later test useful.
 
-For each concept specify every field in the output template. For the layout, draw a simple sketch in a 16:9 text grid so positions are unambiguous:
+For each concept specify every field in the output template. For the layout, draw a simple sketch in a text grid so positions are unambiguous. The sketch shows where things sit, not exact proportions:
 
 ```
 +--------------------------------+
@@ -73,7 +76,7 @@ For each concept specify every field in the output template. For the layout, dra
 
 ## Step 3: check each concept
 
-Run every concept through these checks and report the result:
+Run every concept through these checks and report the result. A brief has no image yet, so Small size and Contrast cannot be passed here. Design for them, mark them "confirm on the built file", and tell the designer how: shrink the finished thumbnail to about 160 pixels wide and look at it on a light and a dark background.
 
 | Check | Pass when |
 |---|---|
@@ -85,19 +88,30 @@ Run every concept through these checks and report the result:
 | Truthful | Everything shown appears in the video |
 | Buildable | The photo, frame or screenshot exists or can be made |
 
-Drop or fix a concept that fails Truthful or Buildable.
+Drop or fix a concept that fails Truthful.
+
+Buildable has three results:
+
+- **Pass**: the photo, frame or screenshot exists, or the user has said it can be made.
+- **Fix needed**: it cannot be made as described. Change the concept.
+- **Asset to confirm**: the concept depends on something nobody has said exists, such as a saved recording or a product still on hand for a reshoot. Keep at most one concept in this state, do not recommend it as the first to build, and name the asset under "Open questions".
+
+Check the title as well, and report it on the "Title check" line. If the title promises more than the video shows, do not design a thumbnail that repeats the overclaim: show what the video does contain and suggest a title that matches. If a claim in the title cannot be confirmed from what you were given, say what the user has to confirm before using it.
 
 ## Step 4: plan the test
 
-YouTube Studio's Test and Compare can run up to three thumbnails and picks the one with the largest share of watch time, so a thumbnail that attracts the wrong viewers does not win on clicks alone. Recommend which concepts to test and say what each tests, for example "result close-up against face and object". Suggest testing the title separately, since changing both at once hides which change mattered.
+YouTube Studio's Test and Compare can run up to three thumbnails and picks the one with the largest share of watch time, so a thumbnail that attracts the wrong viewers does not win on clicks alone. Recommend which concepts to test and say what each tests, for example "result close-up against face and object". Test two when one concept is clearly weaker or costs much more to build, and all three when they are close. Suggest testing the title separately, since changing both at once hides which change mattered.
 
 ## Output
+
+Save as `thumbnail-brief.md` using this template.
 
 ```markdown
 # Thumbnail brief: [video title]
 
 Viewer: [one line]. Title it pairs with: "[title]".
 What the competing thumbnails have in common: [one or two lines, or "not checked"].
+Title check: [fits the video / overclaims: why, and a title that fits / to confirm: which claim].
 
 ## Concept A: [type], [idea in one sentence]
 
@@ -108,8 +122,8 @@ What the competing thumbnails have in common: [one or two lines, or "not checked
 - **Text**: "[four words or fewer]" or none. [Font weight, colour, position]
 - **Colours**: [hex codes, from the brand kit where given]
 - **Emotion**: [what the viewer should feel, and what shows it]
-- **Assets needed**: [photo to shoot, video frame at mm:ss, screenshot of X]
-- **Checks**: [results of the seven checks, flag any that need attention]
+- **Assets needed**: [photo to shoot, video frame at mm:ss, screenshot of X. Mark each "have" or "to make"]
+- **Checks**: [results of the seven checks: pass, fix needed, confirm on the built file, or asset to confirm]
 - **Risk**: [the main way this could underperform]
 
 ## Concept B: ...
@@ -117,10 +131,13 @@ What the competing thumbnails have in common: [one or two lines, or "not checked
 ## Concept C: ...
 
 ## Recommendation
-Build [X] first because [reason]. Test [X] against [Y] to learn [what].
+Build [X] first because [reason]. Test [X] against [Y] (and [Z], if all three are close) to learn [what].
 
 ## File specifications
 1280 x 720 pixels or larger, 16:9, JPG or PNG. Check the current file size limit in the Studio upload dialog, since YouTube has changed it over time.
+
+## Open questions
+- [What you assumed, and what the user or designer has to confirm. "None" if nothing.]
 ```
 
 ## Reviewing an existing thumbnail
@@ -130,7 +147,7 @@ When the user shares a thumbnail image, look at it and run the seven checks firs
 ## Ground rules
 
 - Do not promise a click rate. Say what each concept is designed to do and how to test it.
-- Do not put real people's faces, logos or brand marks in a concept unless the user has the right to use them.
+- Do not put real people's faces, logos or brand marks in a concept unless the user has the right to use them. A product the video reviews can appear as it looks in the footage, with its own branding. Do not add a company's logo as a separate graphic, and do not suggest the company endorses the video.
 - If the video has nothing visual to show, say so, and suggest what to capture during filming so the next video has a strong thumbnail frame.
 
 ## Reference
