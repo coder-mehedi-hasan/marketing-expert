@@ -22,17 +22,22 @@ while IFS= read -r dir; do
   fi
 done < <(find . -type f -name 'test_*.py' -not -path '*/__pycache__/*' -exec dirname {} \; | sort -u)
 
-# The API client is copied into each workflow so every folder installs on its own.
-# The copies must stay identical.
-first=""
-while IFS= read -r copy; do
-  if [ -z "$first" ]; then
-    first="$copy"
-  elif ! cmp -s "$first" "$copy"; then
-    failed=$((failed + 1))
-    echo "FAIL  $copy differs from $first. Copy one over the other."
-  fi
-done < <(find . -type f -name 'ytapi.py' | sort)
+# Shared modules are copied into each tool so every folder installs on its own.
+# The copies of each one must stay identical.
+#   ytapi.py      the YouTube Data API client
+#   sitecrawl.py  the site crawler
+#   gscexport.py  the reader for Search Console and analytics exports
+for shared in ytapi.py sitecrawl.py test_sitecrawl.py gscexport.py test_gscexport.py; do
+  first=""
+  while IFS= read -r copy; do
+    if [ -z "$first" ]; then
+      first="$copy"
+    elif ! cmp -s "$first" "$copy"; then
+      failed=$((failed + 1))
+      echo "FAIL  $copy differs from $first. Copy one over the other."
+    fi
+  done < <(find . -type f -name "$shared" | sort)
+done
 
 echo
 if [ "$failed" -eq 0 ]; then
