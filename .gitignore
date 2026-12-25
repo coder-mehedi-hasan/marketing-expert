@@ -1,0 +1,14 @@
+# Secrets: never commit an API key
+.env
+*.key
+
+# Workflow run output
+out/
+runs/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
