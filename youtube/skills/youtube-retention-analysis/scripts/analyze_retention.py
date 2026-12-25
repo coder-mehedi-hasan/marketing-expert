@@ -43,6 +43,9 @@ CLIFF_MIN_POINTS = 1.5       # ignore drops smaller than this
 RISE_MIN_POINTS = 1.0        # ignore rises smaller than this
 STEADY_MAX_LOSS = 1.5        # a stretch losing less than this is "steady"
 END_ZONE = 0.90              # drops that start after this are the final drop
+SECTION_FAST = 1.5           # a section losing this many times the typical rate is "fast"
+SECTION_SLOW = 0.5           # a section losing this share of the typical rate or less is "slow"
+SECTION_MIN_POINTS = 2.0     # a section must lose at least this much to be called fast
 
 
 def parse_clock(text: str) -> float:
@@ -210,7 +213,8 @@ def merge_runs(intervals: list[dict], gap: float) -> list[dict]:
     return merged
 
 
-def analyse(points: list[tuple[float, float]], duration: float | None) -> dict:
+def analyse(points: list[tuple[float, float]], duration: float | None,
+            section_starts: list[float] | None = None) -> dict:
     intro_x = min(INTRO_SECONDS / duration, 0.5) if duration else INTRO_FRACTION
     start_y = points[0][1]
     intro_y = interpolate(points, intro_x)
@@ -224,9 +228,14 @@ def analyse(points: list[tuple[float, float]], duration: float | None) -> dict:
         "q25": round(interpolate(points, 0.25), 1),
         "q50": round(interpolate(points, 0.50), 1),
         "q75": round(interpolate(points, 0.75), 1),
+        "q25_at": label(0.25) if duration else None,
+        "q50_at": label(0.50) if duration else None,
+        "q75_at": label(0.75) if duration else None,
         "end": round(points[-1][1], 1),
         "average_viewed": round(average_viewed(points), 1),
     }
+    # Average view duration follows from the average share viewed, when the length is known.
+    key["average_view_duration"] = fmt_clock(key["average_viewed"] / 100 * duration) if duration else None
 
     # Per-interval change after the intro, as points lost per 1% of the video.
     body = []
@@ -290,6 +299,36 @@ def analyse(points: list[tuple[float, float]], duration: float | None) -> dict:
 
     final = next((d for d in sorted(drops, key=lambda d: d["from_fraction"]) if d["final_drop"]), None)
 
+    # Loss by section: the video's own sections when given, else ten equal parts.
+    # A long slide at a moderately fast pace never shows as a sharp drop, so this
+    # table is where it becomes visible.
+    if section_starts and duration:
+        bounds = [0.0] + [s / duration for s in section_starts if 0 < s < duration] + [1.0]
+        section_kind = "given"
+    else:
+        bounds = [i / 10 for i in range(11)]
+        section_kind = "tenths"
+    bounds = sorted(set(bounds))
+    x_first, x_last = points[0][0], points[-1][0]
+    sections = []
+    for a, b in zip(bounds, bounds[1:]):
+        a, b = max(a, x_first), min(b, x_last)
+        if b <= a:
+            continue
+        ya, yb = interpolate(points, a), interpolate(points, b)
+        lost = ya - yb
+        rate = lost / ((b - a) * 100)
+        if lost < 0:
+            pace = "rise"
+        elif typical > 0 and rate >= typical * SECTION_FAST and lost >= SECTION_MIN_POINTS:
+            pace = "fast"
+        elif typical > 0 and rate <= typical * SECTION_SLOW:
+            pace = "slow"
+        else:
+            pace = "usual"
+        sections.append({"from": label(a), "to": label(b), "start": round(ya, 1), "end": round(yb, 1),
+                         "points_lost": round(lost, 1), "pace": pace})
+
     intro_loss = start_y - intro_y
     if intro_loss >= 40:
         early = "large"
@@ -308,6 +347,8 @@ def analyse(points: list[tuple[float, float]], duration: float | None) -> dict:
         "drops": [{k: v for k, v in d.items() if k != "from_fraction"} for d in drops[:6]],
         "rises": rises[:5],
         "steady_stretch": steady,
+        "sections": sections,
+        "section_kind": section_kind,
         "final_drop_starts": final["from"] if final else None,
         "data_points": len(points),
     }
@@ -315,6 +356,10 @@ def analyse(points: list[tuple[float, float]], duration: float | None) -> dict:
 
 def to_markdown(r: dict) -> str:
     k = r["key_numbers"]
+
+    def at(clock) -> str:
+        return f" ({clock})" if clock else ""
+
     lines = [
         f"Video length: {r['duration'] or 'unknown (positions shown as % of video)'}. Data points: {r['data_points']}.",
         "",
@@ -322,11 +367,12 @@ def to_markdown(r: dict) -> str:
         "|---|---|",
         f"| Start | {k['start']}% |",
         f"| {r['intro_point']} | {k['intro']}% |",
-        f"| 25% of video | {k['q25']}% |",
-        f"| 50% of video | {k['q50']}% |",
-        f"| 75% of video | {k['q75']}% |",
+        f"| 25% of video{at(k.get('q25_at'))} | {k['q25']}% |",
+        f"| 50% of video{at(k.get('q50_at'))} | {k['q50']}% |",
+        f"| 75% of video{at(k.get('q75_at'))} | {k['q75']}% |",
         f"| End | {k['end']}% |",
         f"| Average percentage viewed (approx.) | {k['average_viewed']}% |",
+        *([f"| Average view duration (approx.) | {k['average_view_duration']} |"] if k.get("average_view_duration") else []),
         "",
         f"Opening: lost {r['intro_points_lost']} points by {r['intro_point']} ({r['early_drop']} early drop; "
         "the size labels are rough guides, not YouTube thresholds).",
@@ -351,19 +397,46 @@ def to_markdown(r: dict) -> str:
         lines.append(f"Longest steady stretch: {s['from']} to {s['to']} ({s['share_of_video']}% of the video).")
     if r["final_drop_starts"]:
         lines.append(f"Final drop begins at {r['final_drop_starts']}.")
+    if r.get("sections"):
+        which = "the sections given" if r.get("section_kind") == "given" else "ten equal parts"
+        lines += ["", f"Loss by section ({which}):", "",
+                  "| From | To | Start | End | Points lost | Pace |", "|---|---|---|---|---|---|"]
+        for sec in r["sections"]:
+            lines.append(f"| {sec['from']} | {sec['to']} | {sec['start']}% | {sec['end']}% | {sec['points_lost']} | {sec['pace']} |")
+        lines += ["", "Pace compares each section with the typical rate of loss after the opening: fast is at least "
+                  "1.5 times it, slow is half of it or less. The first section holds the opening drop, so it is nearly "
+                  "always fast. A section can lose many points without one sharp drop: read this table as well as the drops."]
     return "\n".join(lines)
 
 
-def run(text: str, duration: float | None = None) -> dict:
+def run(text: str, duration: float | None = None, section_starts: list[float] | None = None) -> dict:
     raw, info = read_points(text)
     points, duration, _unit = normalise(raw, info, duration)
-    return analyse(points, duration)
+    return analyse(points, duration, section_starts)
+
+
+def parse_sections(text: str) -> list[float]:
+    """'0:25, 1:10, 2:00' to seconds. Raises ValueError on a bad or out-of-order time."""
+    starts = []
+    for part in text.replace(";", ",").split(","):
+        part = part.strip()
+        if not part:
+            continue
+        if not CLOCK_RE.match(part):
+            raise ValueError(f"'{part}' is not a time like 1:10.")
+        starts.append(parse_clock(part))
+    if any(b <= a for a, b in zip(starts, starts[1:])):
+        raise ValueError("section times must go up.")
+    return starts
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Key numbers from a YouTube audience retention curve.")
     p.add_argument("file", help="CSV file, or - for stdin")
     p.add_argument("--duration", default="", help="video length as m:ss or h:mm:ss")
+    p.add_argument("--sections", default="", metavar="TIMES",
+                   help="start times of the video's sections or chapters, e.g. \"0:25,1:10,2:00\". "
+                        "Needs --duration. Without it the video is split into ten equal parts.")
     p.add_argument("--json", action="store_true", help="print JSON instead of text")
     args = p.parse_args(argv)
 
@@ -373,9 +446,19 @@ def main(argv: list[str] | None = None) -> int:
             print("--duration must look like 12:34 or 1:02:03.", file=sys.stderr)
             return 2
         duration = parse_clock(args.duration)
+    section_starts = None
+    if args.sections:
+        if duration is None:
+            print("--sections needs --duration, so the times can be placed on the curve.", file=sys.stderr)
+            return 2
+        try:
+            section_starts = parse_sections(args.sections)
+        except ValueError as e:
+            print(f"--sections: {e}", file=sys.stderr)
+            return 2
     try:
         text = sys.stdin.read() if args.file == "-" else open(args.file, encoding="utf-8-sig").read()
-        result = run(text, duration)
+        result = run(text, duration, section_starts)
     except OSError as e:
         print(f"Cannot read {args.file}: {e}", file=sys.stderr)
         return 2

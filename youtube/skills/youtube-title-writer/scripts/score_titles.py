@@ -66,11 +66,23 @@ def content_words(text: str) -> list[str]:
 
 
 def stem(word: str) -> str:
-    """Rough stem so 'editing' matches 'edit' and 'podcasts' matches 'podcast'."""
+    """Rough stem so two forms of one word agree: 'editing' and 'edit', 'descaling'
+    and 'descale', 'machines' and 'machine', 'running' and 'run'.
+
+    It is not a real stemmer. It only has to give the same result for the forms a
+    title and a search phrase are likely to use.
+    """
     w = word.lower()
     for suffix in ("ing", "ers", "er", "ed", "es", "s"):
+        if suffix == "s" and w.endswith("ss"):
+            break                       # 'class' keeps its ending
         if w.endswith(suffix) and len(w) - len(suffix) >= 3:
-            return w[: -len(suffix)]
+            w = w[: -len(suffix)]
+            break
+    if w.endswith("e") and len(w) >= 4:
+        w = w[:-1]                      # 'descale' meets 'descal(ing)'
+    if len(w) >= 4 and w[-1] == w[-2] and w[-1] not in "aeiouls":
+        w = w[:-1]                      # 'runn(ing)' meets 'run'
     return w
 
 
@@ -171,22 +183,31 @@ def check_title(title: str, keyword: str = "", thumb_text: str = "") -> dict:
     }
 
 
-def mark_near_duplicates(results: list[dict]) -> None:
-    """Flag candidates that open with the same three content words."""
+def mark_near_duplicates(results: list[dict], keyword: str = "") -> None:
+    """Flag candidates that repeat an earlier candidate's idea.
+
+    With no search phrase: two titles that open with the same three content words.
+    With a search phrase: search-led titles are meant to share the phrase, so the
+    phrase's words are set aside and the next two content words are compared.
+    """
+    kw_stems = {stem(w) for w in content_words(keyword)} if keyword else set()
+    take = 2 if kw_stems else 3
     seen: dict[tuple, int] = {}
     for i, r in enumerate(results):
-        key = tuple(content_words(r["title"])[:3])
-        if len(key) < 3:
+        words = [w for w in content_words(r["title"]) if stem(w) not in kw_stems]
+        key = tuple(stem(w) for w in words[:take])
+        if len(key) < take:
             continue
         if key in seen:
-            r["flags"].append(f"opens like #{seen[key] + 1}: vary the idea")
+            what = "same angle as" if kw_stems else "opens like"
+            r["flags"].append(f"{what} #{seen[key] + 1}: vary the idea")
         else:
             seen[key] = i
 
 
 def score_titles(titles: list[str], keyword: str = "", thumb_text: str = "") -> list[dict]:
     results = [check_title(t, keyword, thumb_text) for t in titles]
-    mark_near_duplicates(results)
+    mark_near_duplicates(results, keyword)
     return results
 
 

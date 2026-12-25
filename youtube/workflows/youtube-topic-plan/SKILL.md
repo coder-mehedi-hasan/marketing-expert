@@ -32,12 +32,12 @@ If it is missing, walk the user through `references/api-key-setup.md` (five step
 
 ## The run
 
-Pick a folder for the run, such as `topic-plan-out`, and pass it as `--out` to every step. `scripts/` is inside this skill's folder. Run each script by its full path from the user's working folder, so the run folder is created where they can find it.
+Pick a folder for the run, such as `topic-plan-out`, and pass it as `--out` to every step. Run every command from the user's working folder, so the run folder is created where they can find it. `SKILL_DIR` in the commands stands for the folder that holds this SKILL.md: put the full path in its place and keep the quotes, because folder names often contain spaces.
 
 ### Step 1: collect searches (no key, no cost)
 
 ```bash
-python3 scripts/topic_plan.py suggest --seeds "seed one" "seed two" --lang en --country US --out topic-plan-out
+python3 "SKILL_DIR/scripts/topic_plan.py" suggest --seeds "seed one" "seed two" --lang en --country US --out topic-plan-out
 ```
 
 This gathers YouTube's suggestions for each seed, for the seed with common question words, and for the seed followed by each letter. It writes `01_suggestions.json` and a CSV. Expect roughly 100 to 300 searches for three seeds.
@@ -50,9 +50,9 @@ Read `01_suggestions.json`. Keep the searches a likely buyer would type, and dro
 - **2**: the right audience, a neighbouring problem
 - **1**: loosely related
 
-Drop searches that are about other audiences (students doing homework, hobbyists when the business sells to companies), other meanings of the words, brand names of unrelated products, and entertainment. Drop near-duplicates that differ only in word order, keeping the most natural phrasing. If a suggestion is ambiguous, keep it at fit 1 and let the results decide.
+Drop searches that are about other audiences (students doing homework, hobbyists when the business sells to companies), other meanings of the words, brand names of unrelated products, and entertainment. Drop near-duplicates that differ only in word order, keeping the most natural phrasing. If a suggestion is ambiguous, keep it at fit 1 and let the results decide. Keep each search exactly as YouTube suggested it: a reworded phrase is no longer something people are known to type.
 
-Aim for 15 to 25 searches. Each one costs 100 of the 10,000 free daily quota units in the next step, so 20 searches use about a fifth of a day's allowance.
+Aim for 15 to 25 searches. YouTube allows 100 searches a day, counted apart from the 10,000 daily quota units, so 20 searches use a fifth of a day's searches. The search step reads at most 25: given more, it reads the 25 with the best fit and says so. Change the cap with `--max-searches`.
 
 Save as `02_selected.json`:
 
@@ -64,10 +64,10 @@ Save as `02_selected.json`:
 
 Tell the user how many searches you kept and the quota it will use before running step 3.
 
-### Step 3: read the results (100 units per search)
+### Step 3: read the results (one search each, of 100 a day)
 
 ```bash
-python3 scripts/topic_plan.py search --out topic-plan-out --country US --lang en --own-channel @theirhandle
+python3 "SKILL_DIR/scripts/topic_plan.py" search --out topic-plan-out --country US --lang en --own-channel @theirhandle
 ```
 
 For each search this reads YouTube's top 20 videos with views, age, length and channel size, and finds where the user's channel ranks. It writes `03_results.json` and `04_judgments.template.json`. Leave out `--own-channel` if they have no channel. If the run stops early because the quota ran out, it keeps what it has: continue with those, or rerun the rest tomorrow.
@@ -79,12 +79,12 @@ Copy `04_judgments.template.json` to `04_judgments.json`. For every row decide t
 - **`on_topic`**: `true` if the video really answers this search, `false` if it ranks for another reason (a different meaning, a loosely related video from a big channel, a music video, a news clip).
 - **`format`**: one of `tutorial`, `list`, `comparison`, `review`, `explainer`, `case study`, `vlog`, `podcast`, `short`, `other`.
 
-Be strict on `on_topic`. A video that only mentions the topic is off topic. Off-topic videos in the top 10 mean YouTube lacks a good answer, which is the opening this workflow looks for. If a title is unclear, open the video URL from `03_results.json` and check.
+Be strict on `on_topic`. A video that only mentions the topic is off topic. Off-topic videos in the top 10 mean YouTube lacks a good answer, which is the opening this workflow looks for. If a title is unclear, open the video URL from `03_results.json` and check. If you cannot open pages, decide from the channel and the description, and name the doubtful videos in the report.
 
 ### Step 5: score (no cost)
 
 ```bash
-python3 scripts/topic_plan.py score --out topic-plan-out
+python3 "SKILL_DIR/scripts/topic_plan.py" score --out topic-plan-out
 ```
 
 For each search this measures:
@@ -99,22 +99,27 @@ For each search this measures:
 
 It merges searches that return mostly the same videos into one topic, scores each topic from 0 to 100 and ranks them. The weights are 45 percent demand, 30 percent open places, 10 percent small channels and 15 percent fit. They are set at the top of the script and can be changed. It writes `05_scores.json`, `search-sheet.csv` and `videos-sheet.csv`.
 
-Read the ranking critically before using it. A score is an ordering aid, not a verdict. Move a topic up or down when you have a reason the numbers cannot see, such as a product launch or a topic the business cannot credibly cover, and say that you did.
+Read the ranking critically before using it. A score is an ordering aid, not a verdict. Move a topic up or down when you have a reason, and say that you did. Two kinds of reason count:
+
+- **Something the numbers cannot see**, such as a product launch or a topic the business cannot credibly cover.
+- **A `low demand` flag.** The score table flags a topic when its on-topic videos get under a tenth of this run's median views a month. Many open places there mean few people watch, not that the place is easy to take. Move a flagged topic below the unflagged ones, unless its fit is 3 and there is a reason to expect buyers among the few who search.
+
+Record every move in the report, with the script's position and yours. Leave `search-sheet.csv` in score order: it is the script's record.
 
 ### Step 6: read the comments (optional, about 20 units)
 
 ```bash
-python3 scripts/topic_plan.py comments --out topic-plan-out --top 10
+python3 "SKILL_DIR/scripts/topic_plan.py" comments --out topic-plan-out --top 10
 ```
 
-This pulls the top comments under the leading videos of the best ten topics into `06_comments.json`. Read them for the questions viewers still have after watching, the complaints about the existing videos, and the words viewers use. These go into the briefs.
+This pulls the top comments under the leading videos of the best ten topics by score into `06_comments.json`. If you moved a lower topic into your top ten, raise `--top` until it is included. Each extra topic costs about 2 units. Read them for the questions viewers still have after watching, the complaints about the existing videos, and the words viewers use. These go into the briefs.
 
 ### Step 7: write the deliverables
 
 Write three files into the run folder, following `references/deliverables.md` for the exact structure:
 
 1. **`topic-plan-report.md`**: what people search around these topics, who ranks, where the user's channel stands, the top topics and how they were chosen.
-2. **`topic-briefs.md`**: one brief for each of the top topics, up to ten. Each has what ranks now, the gap, the format and length to make, a working title, what the video must cover, and a first step.
+2. **`topic-briefs.md`**: one brief for each of the top topics, up to ten. Each has what ranks now, the gap, the format and length to make, a working title, what the video must cover, and a first step. This workflow reads titles, descriptions, ages, lengths and comments. It does not watch the videos. So write each gap as a likely gap, say what it rests on, and name one or two ranking videos the user should watch before filming.
 3. **`search-sheet.csv`** and **`videos-sheet.csv`**: already written by the score step. Mention them in the report.
 
 Finish by telling the user the top three topics, the reason for each in one line, and where the files are.
@@ -124,7 +129,7 @@ Finish by telling the user the top three topics, the reason for each in one line
 - **Report views per month for what it is.** It is each video's lifetime views divided by its age, so it understates new videos that are rising and overstates old videos that have faded. Say this in the report. It measures demand for the videos that rank, not the number of searches.
 - **Do not invent search volumes.** YouTube does not publish them. Never write a monthly search count.
 - **Keep the user's key private.** Never print it, log it or save it. The scripts read it from the environment.
-- **Respect the quota.** Say the cost before spending it. The default budget stops a run at 9,000 units.
+- **Respect the quota.** Say the cost before spending it. A run stops at 100 searches, and the default budget stops it at 9,000 units.
 - **State the date and market** of the run in the report. Results change week to week and differ by country.
 - **Do not promise rankings.** The plan shows where openings are. Whether a video wins depends on the video.
 

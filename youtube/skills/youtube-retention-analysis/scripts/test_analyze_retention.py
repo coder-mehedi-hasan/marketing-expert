@@ -93,6 +93,15 @@ class FindingsTests(unittest.TestCase):
         s = self.r["steady_stretch"]
         self.assertEqual((s["from"], s["to"]), ("4:00", "5:00"))
 
+    def test_average_view_duration_needs_the_length(self):
+        pts = [(0.0, 100.0), (0.5, 50.0), (1.0, 50.0)]          # average viewed: 62.5%
+        with_length = ar.analyse(pts, 600)
+        self.assertEqual(with_length["key_numbers"]["average_view_duration"], "6:15")
+        self.assertIn("Average view duration (approx.) | 6:15", ar.to_markdown(with_length))
+        without = ar.analyse(pts, None)
+        self.assertIsNone(without["key_numbers"]["average_view_duration"])
+        self.assertNotIn("Average view duration", ar.to_markdown(without))
+
     def test_average_viewed_matches_trapezoid(self):
         self.assertAlmostEqual(self.r["key_numbers"]["average_viewed"], 43.4, places=1)
 
@@ -113,6 +122,49 @@ class FindingsTests(unittest.TestCase):
         text = ar.to_markdown(self.r)
         self.assertIn("Final drop begins at 9:00", text)
         self.assertIn("| 0:30 | 62.0% |", text)
+
+
+class SectionTests(unittest.TestCase):
+    # Steady 1 point a minute, except 2:00 to 4:00 which slides at 4 points a minute:
+    # too gentle and too long to be a sharp drop, but the biggest loss in the video.
+    SLIDE = "time,percent\n" + "\n".join(
+        f"{m}:{s:02d},{y}" for m, s, y in [
+            (0, 0, 100), (0, 30, 70), (1, 0, 69.5), (1, 30, 69), (2, 0, 68.5), (2, 30, 66.5), (3, 0, 64.5),
+            (3, 30, 62.5), (4, 0, 60.5), (4, 30, 60), (5, 0, 59.5), (5, 30, 59), (6, 0, 58.5), (6, 30, 58),
+            (7, 0, 57.5), (7, 30, 57), (8, 0, 56.5), (8, 30, 56), (9, 0, 55.5), (9, 30, 55), (10, 0, 54.5),
+        ]) + "\n"
+
+    def test_default_is_ten_equal_parts(self):
+        r = ar.run(TYPED, duration=600)
+        self.assertEqual(r["section_kind"], "tenths")
+        self.assertEqual(len(r["sections"]), 10)
+        self.assertEqual(r["sections"][0]["from"], "0:00")
+        self.assertEqual(r["sections"][-1]["to"], "10:00")
+
+    def test_given_sections_show_a_long_slide_as_fast(self):
+        r = ar.run(self.SLIDE, duration=600, section_starts=[30, 120, 240, 480])
+        by_start = {s["from"]: s for s in r["sections"]}
+        self.assertEqual(r["section_kind"], "given")
+        self.assertEqual(list(by_start), ["0:00", "0:30", "2:00", "4:00", "8:00"])
+        self.assertEqual(by_start["2:00"]["points_lost"], 8.0)
+        self.assertEqual(by_start["2:00"]["pace"], "fast")
+        self.assertEqual(by_start["4:00"]["pace"], "usual")
+
+    def test_a_rising_section_is_labelled(self):
+        r = ar.run(TYPED, duration=600, section_starts=[300, 330])
+        self.assertEqual({s["from"]: s["pace"] for s in r["sections"]}["5:00"], "rise")
+
+    def test_quarter_points_carry_clock_times(self):
+        text = ar.to_markdown(ar.run(TYPED, duration=600))
+        self.assertIn("25% of video (2:30)", text)
+        self.assertIn("Loss by section (ten equal parts)", text)
+        self.assertNotIn("(None)", ar.to_markdown(ar.run(TYPED.replace("0:", "").replace("time,percent", "position,percent"))))
+
+    def test_parse_sections(self):
+        self.assertEqual(ar.parse_sections("0:25, 1:10,2:00"), [25, 70, 120])
+        for bad in ("1:10,0:25", "soon", "1:10,1:10"):
+            with self.assertRaises(ValueError):
+                ar.parse_sections(bad)
 
 
 class CliTests(unittest.TestCase):

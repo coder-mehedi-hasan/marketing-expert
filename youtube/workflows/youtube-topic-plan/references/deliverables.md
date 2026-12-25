@@ -37,13 +37,14 @@ Run on [date]. Market: [country], [language]. Seeds: [seed 1], [seed 2], [seed 3
 [The searches the channel already ranks for, with rank. Or: the channel does not rank in the top 20 for any of the searches read.]
 
 ## How topics were chosen
-[The measures in one paragraph each: demand, open places, small channels, fit. The weights. Any topic moved by judgment and why.]
+[The measures in one paragraph each: demand, open places, small channels, fit. The weights. Any topic moved by judgment: the script's position, your position and why. Any topic flagged low demand.]
 
 ## Limits of this plan
 - Views per month is lifetime views divided by age, not current monthly views.
 - YouTube publishes no search volumes. Demand here means views of ranking videos.
 - Results are for [country] on [date] and change over time.
-- [Any searches not read because quota ran out.]
+- [Any searches not read, because quota ran out or because more were chosen than the search step reads.]
+- Gaps are read from titles, descriptions, ages and comments. The videos were not watched.
 
 ## Files
 - `topic-briefs.md`: briefs for the top [N] topics
@@ -65,10 +66,10 @@ One brief per topic, in priority order.
 - **Why now**: [on-topic views per month], [open places] of 10 places open, [small channels] held by small channels.
 
 **What ranks now**
-[Two or three sentences: the leading video, its age and format, and what the top results have in common.]
+[Two or three sentences: the leading video, its age and format, and what the top results have in common. "Leading video" means the on-topic video with the most views a month, which is the `leader_` columns in the sheet. Give its search position too, since it is not always first.]
 
 **The gap**
-[What the ranking videos miss, get wrong or leave out of date. Draw on off-topic and stale places and on the comments.]
+[What the ranking videos likely miss, get wrong or leave out of date, and what that rests on: off-topic and stale places, titles and descriptions, the comments. Name one or two videos to watch to confirm it.]
 
 **What viewers ask** (from comments)
 - [Question or complaint, in their words]

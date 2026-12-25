@@ -203,15 +203,32 @@ class ClientTests(unittest.TestCase):
             if old is not None:
                 os.environ["YOUTUBE_API_KEY"] = old
 
-    def test_budget_stops_before_overspending(self):
+    def test_search_budget_stops_before_overspending(self):
         api = build_world()
-        yt = ytapi.YouTube(key="test-key", budget=150, fetch=api, pause=0)
+        yt = ytapi.YouTube(key="test-key", search_budget=1, fetch=api, pause=0)
         yt.search_video_ids("podcast editing tutorial")
-        self.assertEqual(yt.units, 100)
+        self.assertEqual((yt.searches, yt.units), (1, 0))   # a search uses the search allowance, not units
         with self.assertRaises(ytapi.BudgetExceeded):
             yt.search_video_ids("how to edit a podcast")
-        self.assertEqual(yt.units, 100)            # the refused call cost nothing
+        self.assertEqual(yt.searches, 1)           # the refused call cost nothing
         self.assertEqual(len(api.urls), 1)         # and never reached the network
+
+    def test_unit_budget_stops_other_calls_and_ignores_searches(self):
+        api = build_world()
+        yt = ytapi.YouTube(key="test-key", budget=1, fetch=api, pause=0)
+        yt.search_video_ids("podcast editing tutorial")        # not counted against units
+        yt.resolve_channel("https://www.youtube.com/@OurBrand")
+        self.assertEqual((yt.searches, yt.units), (1, 1))
+        with self.assertRaises(ytapi.BudgetExceeded):
+            yt.resolve_channel("https://www.youtube.com/@OurBrand")
+        self.assertEqual(yt.units, 1)
+        self.assertEqual(len(api.urls), 2)
+
+    def test_search_budget_defaults_to_the_daily_allowance(self):
+        yt = ytapi.YouTube(key="test-key", fetch=build_world(), pause=0)
+        self.assertEqual(yt.search_budget, ytapi.DAILY_SEARCHES)
+        self.assertEqual(ytapi.DAILY_SEARCHES, 100)
+        self.assertIn("0 of 100 daily searches", yt.quota_line())
 
     def test_resolve_channel_by_handle(self):
         yt = ytapi.YouTube(key="test-key", fetch=build_world(), pause=0)
@@ -278,8 +295,10 @@ class SearchAndScoreTests(unittest.TestCase):
                                                own_channel_ref="@ourbrand", now=NOW, log=lambda *_: None)
 
     def test_search_cost_and_shape(self):
-        # 1 resolve + 3 searches at 100 + 1 videos call (24 ids) + 1 channels call.
-        self.assertEqual(self.yt.units, 1 + 300 + 1 + 1)
+        # 1 resolve + 1 videos call (24 ids) + 1 channels call. The 3 searches are counted apart.
+        self.assertEqual(self.yt.units, 1 + 1 + 1)
+        self.assertEqual(self.yt.searches, 3)
+        self.assertEqual(self.results["searches_used"], 3)
         self.assertEqual(self.results["searches_done"], 3)
         first = self.results["queries"][0]["results"][0]
         for field in ("rank", "title", "views_per_month", "channel_subscribers", "age_months", "url"):
@@ -326,6 +345,15 @@ class SearchAndScoreTests(unittest.TestCase):
         self.assertEqual([t["priority"] for t in scores["topics"]], [1, 2])
         self.assertAlmostEqual(sum(scores["weights"].values()), 1.0)
 
+    def test_low_demand_topics_are_flagged(self):
+        topics = [{"on_topic_views_per_month": v} for v in (100_000, 80_000, 60_000, 40_000, 3_000)]
+        topic_plan.flag_low_demand(topics)
+        self.assertEqual([t["low_demand"] for t in topics], [False, False, False, False, True])
+        few = [{"on_topic_views_per_month": v} for v in (100_000, 10)]
+        topic_plan.flag_low_demand(few)
+        self.assertFalse(any(t["low_demand"] for t in few))    # too few topics to compare
+        self.assertEqual(topic_plan.build_parser().parse_args(["search"]).max_searches, 25)
+
     def test_no_judgments_counts_everything_on_topic(self):
         scores = topic_plan.score_results(self.results, {})
         self.assertEqual(scores["unjudged_videos"], 30)
@@ -346,7 +374,7 @@ class SearchAndScoreTests(unittest.TestCase):
         self.assertIn("How do I do this in Audacity?", texts)
 
     def test_budget_stop_keeps_partial_results(self):
-        yt = ytapi.YouTube(key="test-key", budget=250, fetch=build_world(), pause=0)
+        yt = ytapi.YouTube(key="test-key", search_budget=2, fetch=build_world(), pause=0)
         partial = topic_plan.run_searches(yt, [dict(s) for s in SELECTED], "US", "en", now=NOW, log=lambda *_: None)
         self.assertEqual(partial["searches_done"], 2)
         self.assertTrue(partial["stopped_early"])

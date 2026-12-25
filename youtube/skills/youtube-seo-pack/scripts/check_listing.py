@@ -40,6 +40,8 @@ HEADING_RE = re.compile(r"^##\s+(.+?)\s*$")
 CHAPTER_RE = re.compile(r"^\s*[-*•]?\s*\(?((?:\d{1,2}:)?\d{1,2}:\d{2})\)?\s*[-–—:]?\s+(\S.*)$")
 HASHTAG_RE = re.compile(r"(?<![\w/&])#([^\s#.,;:!?()\[\]]+)")
 URL_RE = re.compile(r"https?://[^\s<>\")\]]+")
+MARKER_RE = re.compile(r"\[(?:CHECK|NEED|TODO|TBD|time needed)\b[^\]\n]*\]", re.IGNORECASE)
+PUBLISHED_SECTIONS = ("title", "description", "tags", "pinned comment")
 
 
 def parse_clock(text: str) -> int:
@@ -244,6 +246,17 @@ def check_listing(text: str, keyword: str = "", duration: int | None = None,
             add("Links", "PASS", f"{len(urls)} link(s) found.")
     else:
         add("Links", "WARN", "No links in the description.")
+
+    # Notes to self left in text that is pasted to YouTube as written
+    marked = []
+    for name in PUBLISHED_SECTIONS:
+        found = sorted({m.strip() for m in MARKER_RE.findall(sections.get(name, ""))})
+        if found:
+            marked.append(f"{name.capitalize()}: " + ", ".join(found[:3]))
+    if marked:
+        add("Unfinished markers", "FAIL",
+            "Text that goes on YouTube still holds a note to self. " + "; ".join(marked)
+            + ". Get the missing fact from the user before publishing.")
 
     return {
         "title": title,

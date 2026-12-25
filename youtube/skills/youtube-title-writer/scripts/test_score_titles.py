@@ -69,6 +69,22 @@ class CheckTitleTests(unittest.TestCase):
         self.assertTrue(any("opens like #1" in f for f in results[1]["flags"]))
         self.assertFalse(any("opens like" in f for f in results[2]["flags"]))
 
+    def test_search_led_titles_sharing_the_phrase_are_not_duplicates(self):
+        titles = ["How to Descale an Espresso Machine With Citric Acid",
+                  "How to Descale an Espresso Machine for the First Time",
+                  "Descale an Espresso Machine With Citric Acid at Home"]
+        results = st.score_titles(titles, keyword="how to descale espresso machine")
+        self.assertEqual(results[1]["flags"], [])
+        self.assertTrue(any("same angle as #1" in f for f in results[2]["flags"]))
+
+    def test_word_forms_match_the_search_phrase(self):
+        for title in ["Espresso Machine Descaling for Beginners", "I Descaled My Espresso Machine",
+                      "Two Espresso Machines, Descaled"]:
+            self.assertEqual(st.keyword_position(title, "descale espresso machine"), "variant", title)
+        self.assertEqual(st.stem("running"), st.stem("run"))
+        self.assertEqual(st.stem("classes"), st.stem("class"))
+        self.assertNotEqual(st.stem("grinder"), st.stem("machine"))
+
     def test_markdown_escapes_pipes(self):
         table = st.to_markdown(st.score_titles(["A | B"]))
         self.assertIn("A \\| B", table)

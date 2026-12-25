@@ -121,5 +121,18 @@ class LinkTests(unittest.TestCase):
             os.unlink(f.name)
 
 
+class MarkerTests(unittest.TestCase):
+    def test_notes_to_self_in_published_text_fail(self):
+        r = cl.check_listing(listing(description="Fix echo. Price: [CHECK current price]\n\n#podcast"))
+        self.assertEqual(status(r, "Unfinished markers"), "FAIL")
+        r = cl.check_listing(listing() + "\n## Pinned comment\nGet the guide: [NEED link]\n")
+        self.assertEqual(status(r, "Unfinished markers"), "FAIL")
+
+    def test_markers_in_notes_sections_are_ignored(self):
+        r = cl.check_listing(listing() + "\n## Upload settings\n- Category: Education [CHECK]\n")
+        self.assertIsNone(status(r, "Unfinished markers"))
+        self.assertEqual(r["failed"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -14,14 +14,14 @@ Take every number from `02_analysis.json` or `03_summary.md`. Do not retype from
 ```markdown
 # YouTube channel audit: [niche or brand]
 
-Run on [date]. Channels: [list]. Videos read: the latest [N] per channel.
+Run on [date]. Channels: [list]. Videos read: the latest [N] per channel, or the number and the days they span for each channel when these differ.
 
 ## Summary
 [Four or five sentences. What works in this niche, who is doing it best, where the opening is, and the first move to make.]
 
 ## Side by side
-| Channel | Subscribers | Uploads/month | Median views, long | Long views per subscriber | Short-form share | Outliers |
-|---|---|---|---|---|---|---|
+| Channel | Subscribers | Uploads/month | Median views, long | Median views, short | Long views per subscriber | Short-form share | Chapters | Manual captions | Outliers |
+|---|---|---|---|---|---|---|---|---|---|
 [One row per channel. Mark the user's own channel.]
 
 ## What works in this niche
@@ -58,7 +58,8 @@ Run on [date]. Channels: [list]. Videos read: the latest [N] per channel.
 ## Limits of this audit
 - Public data only: no click rates, retention, watch time or revenue.
 - Short-form is identified by length, so the split is approximate.
-- Views are lifetime totals. Videos under seven days old are left out of medians.
+- Views are lifetime totals. Videos under seven days old are left out of every measure and listed separately.
+- Title patterns come from long videos only where a channel has enough of them.
 - [Any channel that could not be found or had too few videos.]
 
 ## Files

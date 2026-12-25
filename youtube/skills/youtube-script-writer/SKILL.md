@@ -20,8 +20,11 @@ Then make sure you have:
 3. **Format and length.** Tutorial, list, comparison, case study, product demo or explainer, and a target length. If no length is given, let the content decide and say what you chose.
 4. **What can be shown.** Presenter on camera, screen recording, product, location, existing footage.
 5. **The call to action.** From the brief, or ask.
+6. **The next video** to point to at the end. If none exists yet, write the pointer with a `[NEED: next video]` marker.
 
-If source material is thin, write the script with clear [CHECK] and [NEED] markers instead of filling gaps with invented detail.
+Ask once for anything missing. If no answer comes, write the script anyway and mark the gaps.
+
+If source material is thin, write the script with clear markers instead of filling gaps with invented detail: `[CHECK: what to confirm]` for a fact you supplied, `[NEED: what is missing]` for something only the user has. Put the marker straight after the sentence it belongs to, so the user sees which sentence is in doubt. The stats script leaves markers out of the word count and reports how many are still open.
 
 ## Step 1: choose the format
 
@@ -37,7 +40,7 @@ Order matters:
 - **Lists**: a strong item first, the strongest last, the weakest in the middle. Cut items that only pad the number.
 - **Arguments and explainers**: each segment should raise the question the next one answers.
 
-If the user is present, show the outline and ask for changes before the full draft. If working unattended, continue and note that the outline was not reviewed.
+If the user is present, show the outline and ask for changes before the full draft. If working unattended, continue and say on the Notes line of the output that the outline was not reviewed.
 
 ## Step 3: write the script
 
@@ -49,7 +52,7 @@ Four beats: confirm what the title and thumbnail promised, raise the stakes, sho
 
 Build every segment the same way:
 
-1. **Why this matters**: one line that earns the next minute.
+1. **Why this matters**: one line that earns the next minute. If the user gave the step but not the reason, give the widely accepted reason in plain words and mark it `[CHECK]`. Do not attach a number, a study or a product claim to it.
 2. **The content**: the step, point or evidence.
 3. **The payoff**: the result, shown.
 4. **The bridge**: one line that points to what comes next.
@@ -65,12 +68,13 @@ The bridge is what keeps viewers through the transition, the point where most le
 ### The call to action
 
 - **One primary call to action**, matching the viewer action in the brief. Several asks compete and none gets done.
-- **Place a short mention after the first real value has been delivered**, at a moment where it is relevant, for example when the product solves the step just shown. An ask before any value feels unearned.
-- **Put the link in the description and pinned comment**, and say so on screen.
+- **Place a short mention after the first real value has been delivered**: one sentence, at a moment where it is relevant, for example when the product solves the step just shown. An ask before any value feels unearned.
+- **Make the full ask once, after the last payoff** and before the pointer to the next video: what to do, why it helps, where the link is.
+- **Put the link in the description**, and in the pinned comment if the channel uses one, and say where it is.
 
 ### The ending
 
-- Stop soon after the last payoff. Aim for an ending under 20 seconds.
+- Stop soon after the last payoff. Aim for under 30 seconds from the last payoff to the final word, with the full ask and the pointer to the next video inside that time.
 - Point to **one specific next video** and give a reason to watch it. This starts another view on the channel, which matters more to its growth than a long goodbye.
 - Do not signal the end before that pointer. Phrases such as "that's it for today" and "thanks for watching" tell viewers to leave, and they do, before the next video is offered.
 
@@ -100,18 +104,20 @@ SHOW: ...
 ```
 
 - Each segment starts with `## [m:ss] Segment name`.
-- `SAY:` lines hold spoken words only.
+- `SAY:` lines hold spoken words only. A `[CHECK: ...]` or `[NEED: ...]` marker after a sentence is the one exception: it is a note to the writer, it is not read aloud and it is not counted.
 - `SHOW:` lines describe what is on screen.
 
 ## Step 4: check the numbers
 
-Save the script as `script.md` and run the script below. `scripts/` is inside this skill's folder. Run the script by its full path from the user's working folder, so their files stay where they expect them.
+Save the whole deliverable as `script.md` (the stats script reads only the segments and ignores the rest) and run the command below. Run it from the user's working folder, so their files stay where they expect them. `SKILL_DIR` in the command stands for the folder that holds this SKILL.md: put the full path in its place and keep the quotes, because folder names often contain spaces.
 
 ```bash
-python3 scripts/script_stats.py script.md
+python3 "SKILL_DIR/scripts/script_stats.py" script.md
 ```
 
-It counts spoken words per segment, estimates timing at 150 words a minute (change with `--wpm`), recalculates the timeline, and flags a hook that runs long, stretches without a visual change, and sentences too long to say comfortably. Fix what it flags and update the `[m:ss]` markers to match its timeline. Word counts done by eye are unreliable, so use the script.
+It counts spoken words per segment, estimates timing at 150 words a minute (change with `--wpm`), recalculates the timeline, and flags a hook that runs long, stretches without a visual change, and sentences too long to say comfortably. Figures count the way they are said, so "$2,800" is five words. Word counts done by eye are unreliable, so use the script.
+
+Fix what it flags. Then run it once more with `--retime` added: it rewrites the `[m:ss]` in every segment heading of `script.md` to its timeline, so those cannot go stale. Copy the same times into the beat outline, the Length line and the draft chapters. The script prints the chapter list ready to paste. Run `--retime` again after any later edit to the spoken words.
 
 Length guide at 150 words a minute:
 
@@ -134,6 +140,7 @@ Deliver one file, `script.md`, with these parts in order:
 - Viewer: [one line]
 - Format: [format]. Length: [m:ss] ([words] words at 150 wpm)
 - Call to action: [action and where it appears]
+- Notes: [what you assumed, and whether the outline was reviewed. "None" if nothing.]
 
 ## Beat outline
 | Time | Segment | Why the viewer cares |
@@ -150,15 +157,18 @@ Deliver one file, `script.md`, with these parts in order:
 ...
 
 ## To verify before filming
-- [CHECK] ...
-- [NEED] ...
+- [CHECK] ... (segment name)
+- [NEED] ... (segment name)
 ```
+
+Every marker in the script appears in this list, and every item in this list has a marker in the script.
 
 Draft chapters must start at 0:00, have at least three entries, and be at least 10 seconds apart, or YouTube will not show them.
 
 ## Ground rules
 
-- Never invent statistics, quotes, customer names or product capabilities. Mark anything unverified with [CHECK] and anything missing with [NEED], and list them at the end.
+- Never invent statistics, quotes, customer names or product capabilities. Mark anything unverified with [CHECK] and anything missing with [NEED], on the line where it is said and again in the list at the end.
+- A marker is for everything you added, not only for facts and figures: a technique detail the user did not describe, a reason they did not give, and any first-person line about what the presenter did ("I watered this one yesterday"). The presenter will say these words as their own, so they have to be able to confirm each one.
 - Keep the promise. If the material cannot deliver what the title says, flag it and suggest a title the script can honour.
 - Write claims the business can stand behind. Avoid guarantees of results.
 - When adapting an article or webinar, restructure for video instead of reading the text aloud. Articles put context first. Videos put the payoff first.

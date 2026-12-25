@@ -36,28 +36,31 @@ Check that it is set, without showing it:
 
 ## What the free quota allows
 
-Each project gets 10,000 units a day. The quota resets at midnight Pacific Time.
+YouTube counts two things for each project. Both reset at midnight Pacific Time.
 
-| Request | Units | Used for |
+- **Searches**: 100 a day. Each search uses one.
+- **Everything else**: 10,000 units a day, shared.
+
+| Request | Cost | Used for |
 |---|---|---|
-| Search | 100 | The results for one search |
-| Video details | 1 for up to 50 videos | Views, length, publish date |
-| Channel details | 1 for up to 50 channels | Subscribers, uploads |
-| A channel's upload list | 1 for up to 50 videos | Listing a channel's videos |
-| Comments | 1 for up to 100 comments | Top comments on a video |
+| Search | 1 of the 100 searches | The results for one search |
+| Video details | 1 unit for up to 50 videos | Views, length, publish date |
+| Channel details | 1 unit for up to 50 channels | Subscribers, uploads |
+| A channel's upload list | 1 unit for up to 50 videos | Listing a channel's videos |
+| Comments | 1 unit for up to 100 comments | Top comments on a video |
 
-Source: [YouTube Data API quota costs](https://developers.google.com/youtube/v3/determine_quota_cost).
+Source: [YouTube Data API quota costs](https://developers.google.com/youtube/v3/determine_quota_cost), read on 2026-12-25. Older guides say a search costs 100 of the 10,000 units. That was the earlier rule.
 
 What that means in practice:
 
 | Run | Approximate cost |
 |---|---|
-| Topic plan with 20 searches | 2,050 units |
-| Topic plan with 40 searches | 4,100 units |
+| Topic plan with 20 searches | 20 searches and about 40 units |
+| Topic plan with 40 searches | 40 searches and about 55 units |
 | Competitor audit of 5 channels, 50 videos each | 15 units |
 | Competitor audit of 5 channels, 200 videos each | 45 units |
 
-Search is the expensive request. Everything else is close to free.
+Searches are the tight limit. Everything else is close to free.
 
 ## Common errors
 
@@ -66,4 +69,4 @@ Search is the expensive request. Everything else is close to free.
 | No API key found | The variable is not set in this terminal | Run the `export` line again |
 | Access was refused, or permission denied | The API is not enabled for the project, or the key is restricted to another API | Repeat steps 3 and 5 |
 | The API key was rejected | The key was copied incompletely | Copy it again from the Credentials page |
-| The daily quota is used up | 10,000 units spent today | Wait for the reset, or run fewer searches |
+| A daily allowance is used up | 100 searches or 10,000 units spent today | Wait for the reset, or run fewer searches |
