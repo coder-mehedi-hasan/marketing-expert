@@ -1,9 +1,9 @@
 # SEO
 
-Tools for search: whether a search engine can reach, read and index the pages of a site, which searches each page should aim at, and how the pages of a subject belong together.
+Tools for search: whether a search engine can reach, read and index the pages of a site, which searches each page should aim at, how the pages of a subject belong together, and which links between the pages are missing.
 
-- **3 built**: the technical SEO audit, keyword research and the topic cluster map, below.
-- **Open**: the redirect chain audit, the internal linking plan, the llms.txt builder and the backlink gap report. They are in [ROADMAP.md](../ROADMAP.md).
+- **4 built**: the technical SEO audit, keyword research, the topic cluster map and the internal linking plan, below.
+- **Open**: the redirect chain audit, the llms.txt builder and the backlink gap report. They are in [ROADMAP.md](../ROADMAP.md).
 - Tools for the content of a site live in [content/](../content/).
 
 ## Start here
@@ -23,6 +23,10 @@ Tools for search: whether a search engine can reach, read and index the pages of
 | Decide whether two searches need two pages or one | [seo-topic-cluster-map](workflows/seo-topic-cluster-map/): it compares the results pages you write down |
 | See which links are missing between a hub page and the pages of its topic | [seo-topic-cluster-map](workflows/seo-topic-cluster-map/), its `links-to-add.csv` |
 | Plan the structure of a site that does not exist yet | [seo-topic-cluster-map](workflows/seo-topic-cluster-map/), run without a site |
+| Know which internal links to add, down to the page, the sentence and the words | [seo-internal-linking-plan](workflows/seo-internal-linking-plan/) |
+| Find the pages that nothing links to | [seo-internal-linking-plan](workflows/seo-internal-linking-plan/): it also reads the pages that your exports and lists name |
+| Help a page that is stuck on page two | [seo-internal-linking-plan](workflows/seo-internal-linking-plan/), with a Search Console export |
+| Clean up links that say "click here", carry nofollow or go through a redirect | [seo-internal-linking-plan](workflows/seo-internal-linking-plan/), its `links-to-fix.csv` |
 | Get article ideas from the questions customers ask | [content-topic-research-plan](../content/workflows/content-topic-research-plan/), in the content pack |
 
 The audit and the content tools share one crawler. The [blog audit](../content/workflows/content-blog-audit/) asks which posts are worth keeping. This audit asks whether a search engine can get to the pages at all. On a site with blockers, run this one first.
@@ -79,6 +83,23 @@ Groups a keyword list into clusters and topics, checks each cluster against the 
 - **Cost**: nothing. No key and no account.
 - **What it will not do**: fetch results pages, score difficulty, add up monthly search figures, or promise that a cluster will rank.
 
+### [seo-internal-linking-plan](workflows/seo-internal-linking-plan/)
+
+Reads the whole site, counts the links to every page, names the pages that need links, and finds for each one the sentence on another page where the link fits.
+
+- **You give**: the address of a site you own or may work on. Better with the pages that matter most, Search Console exports (the Pages table, and the searches of your important pages), a list of all published pages, and your brand names.
+- **You get**: `internal-linking-plan.md` with the report, `link-sheet.csv` with one row for each link to add (the page to edit, the sentence, the words to link, and an empty column for the editor), `links-to-fix.csv` with existing links that need a change, and `page-inventory.csv` with every address, its links and its figures.
+- **Which pages need links**: pages no page links to, pages that rank 4 to 20 for a search and have fewer links from the text than the site's median, pages more than three clicks from the start page, pages linked only with words such as "read more", and the pages you name. Every reason says what it rests on: the first and the fourth on Google's documentation, the second and the third on habits of the trade.
+- **Pages a crawl cannot find**: a page that nothing links to is not met by following links. So every address from your Pages export, your list of published pages and your priority list is read too. A page that Google shows and no page links to is the best find of a run.
+- **Text links and menu links kept apart**: a link in a menu or a footer stands on every page and says little about one page. The tool counts the pages that link from their text on their own, and treats a link inside the main content as a template link when the same words lead to the same page from many pages.
+- **Down to the sentence**: for each page it looks for sentences on other pages that hold the words people search with, from your export, or the page's name, and proposes the words to link. It marks a sentence that is probably about another page, and words that are a link already.
+- **You decide, the script checks**: the agent reads each sentence and takes it, changes it, writes a new one, or leaves the page out with a reason. The script then checks every sentence against the page it should stand on, and refuses a plan with a link that exists already, words such as "click here", or a sentence that is not on the page.
+- **Links to fix**: links to error pages, links with `nofollow` inside the site, links with no words or generic words, and links that go through a redirect. They are grouped, so that one menu link is one row.
+- **After the work**: run it again with the earlier folder and it shows for every link whether it was added, and with which words.
+- **No link score**: it counts links, and clicks from the start page. Google says that how PageRank works has evolved a lot since the first paper, so a home-made score would only look like Google's.
+- **Cost**: nothing. No key and no account.
+- **What it will not do**: change the site, promise that a link moves a ranking, or see links that a script adds in the browser.
+
 ## What free data can and cannot do here
 
 | This tool has | This tool does not have |
@@ -93,12 +114,16 @@ Groups a keyword list into clusters and topics, checks each cluster against the 
 | Footing: for how many searches of a family the site already stands on page one | A difficulty score. It rests on link data nobody gives away |
 | Clusters by the words of the searches, and by the results pages you write down for the pairs where the answer is open | Google's first ten results for every search. No free, official source gives them in bulk to a new user |
 | The links between your own pages, from the crawl: in the text, in the menu only, nofollow or missing | Links from other sites |
+| The sentence on another page that holds the words of a search, found by its words | Whether a link helps the reader there. That is a judgment, and the tool leaves it to you |
+| For every page, the pages that link to it and its clicks from the start page | A link score. Google's own has changed since the paper that describes it, and a home-made one would only look like it |
 
 Paid site auditors add three things the audit cannot: a browser that runs JavaScript, crawls on a schedule from their own servers, and link data from other sites. The checks themselves need none of that. They read what any crawler reads.
 
 Paid keyword tools add two things keyword research cannot: a search figure for every phrase, estimated from their own data, and a difficulty score built on their own index of links. This tool gives Google's own figure where you can get it, and says plainly where it has none.
 
 Paid cluster tools add one thing the cluster map cannot: they buy Google's results for hundreds of searches and group by shared results from the start. The cluster map groups by words first, which costs nothing and can be checked by eye, and asks for results pages only where a decision hangs on them.
+
+Paid linking tools add two things the linking plan cannot: positions for every page from their own data, where this tool has only your exports, and a browser that sees the links a script adds. Finding the sentence needs neither.
 
 ## Honest limits
 
@@ -107,6 +132,8 @@ Paid cluster tools add one thing the cluster map cannot: they buy Google's resul
 - **Google's suggestion address is not documented.** It can stop answering at any time. Keyword research then goes on with the files it was given. In testing, the address was replaced by a stand-in and never called.
 - **The cluster map groups by words, so it cannot see that two names mean one thing.** It lists the pairs worth a look and waits for the results pages. A pair it does not list stays apart. Read the list of clusters once with that in mind.
 - **The cluster map has not crawled a real site or read a real export.** It was run end to end on an invented shop with planted clusters, links and results pages, and its answers were compared with a key made by hand. The readers for exports and the crawler are the same files as in the other tools.
+- **The internal linking plan has not crawled a real site or read a real export either.** It was run end to end on an invented shop of 37 pages with planted links, sentences and exports, and its answers were compared with a key made by hand. Google does not document the column names of the two Links report downloads, so the reader finds them by their words and prints which it took.
+- **The linking plan finds sentences by their words.** It cannot tell whether a sentence is about the page. "Keep the compost away from the bin" holds the words of "compost bin" and is about slugs. Every proposed link is a candidate until someone has read it.
 - **Topic clusters are a way of planning, not a rule of Google's.** Nothing on Google's pages says that grouping pages around a hub improves ranking. What they do say about links is listed in [SOURCES.md](../SOURCES.md).
 - **Rules of thumb are marked.** Thresholds such as 100 words for a thin page or three clicks for a deep page are habits of the trade. They are constants at the top of the script and can be changed.
 - **Documentation changes.** Each documented rule carries the day it was read. [SOURCES.md](../SOURCES.md) lists them. If a rule has changed, open an issue.
@@ -117,4 +144,4 @@ Paid cluster tools add one thing the cluster map cannot: they buy Google's resul
 
 [gscexport.py](workflows/seo-keyword-research/scripts/gscexport.py) reads Search Console exports, and is shared in the same way. It finds columns by their words and never reads a missing number as zero.
 
-The topic cluster map carries both files, and follows the same rules for words, spellings, figures and demand as keyword research, so both tools say the same about one list.
+The topic cluster map carries both files, and follows the same rules for words, spellings, figures and demand as keyword research, so both tools say the same about one list. The internal linking plan carries both files too.
