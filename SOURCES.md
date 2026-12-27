@@ -25,15 +25,19 @@ Checked on 2026-12-25. "Official" means the platform's own page was read. "Repor
 |---|---|---|---|
 | A crawl with Python's standard library | Any public page: status, redirects, tags, links, robots.txt, sitemaps | None needed. It does not run JavaScript. | Not a service |
 | Rival sites' sitemaps and public pages | What another site published: addresses, titles, headings, lengths and the dates its pages state | None needed. Read one request at a time, within the site's robots.txt and its crawl-delay, under a User-Agent that says what the reader is. It shows nothing about rankings, traffic or readers. Sitemap dates are whatever the site wrote. | Not a service. The sitemap and robots.txt rules are the official ones listed below. |
+| Rival sites' feeds and sitemaps, read again over time | What another site published, changed and removed between two looks: addresses, titles and the dates the site states | None needed. RSS and Atom feeds and sitemaps are published for programs to read. Read within robots.txt and the crawl-delay, at most once in 20 hours, with conditional requests so that an unchanged file need not be sent again. A feed shows only its latest items. | Not a service. The format rules are listed below. |
 | Google Search Console exports | Clicks, impressions, queries and pages for the user's own site | Free. Download from the site's property. The screen exports at most 1,000 rows, and the Pages table and the Queries table are counted differently. | Official for the limits: Google's post on performance data limits and the Performance report help page. The exact column names in the files are not documented, so tools find columns by keyword. |
 | Google Search Console API | The same data by API, plus URL inspection | Free, with the owner's Google sign-in. Per site: 1,200 search analytics queries a minute and 2,000 URL inspections a day. | Official: Google's usage limits page. |
-| PageSpeed Insights API | Lab speed results for a URL | Free API key. A call with no key was refused on 2026-12-25 (HTTP 429, daily limit 0). | Official, plus one live call. Google's page says it plans to stop including real-user data in this API, and points to the Chrome UX Report API for that. |
-| Chrome UX Report API | Real-user speed data for popular pages and sites | Free Google Cloud API key | Official: key requirement confirmed. Daily quota not confirmed. |
-| Bing Webmaster Tools API | Keyword statistics, and link counts for the user's verified site | Free account, one key per user | Reported. Microsoft's documentation is reported to have retired the older SOAP and POX endpoints on 2026-08-31, so use the current methods. |
-| Autocomplete suggestions (Google, YouTube) | What people type after a seed phrase | No key. The address a browser's search box calls is undocumented: no published limits, and it can change without notice. Keep requests few and slow. | Official for what a suggestion is: Google's help page says predictions reflect real searches, and that autocomplete does not simply show the most common queries, so the order of suggestions is not a measure of demand. The endpoint itself: one live call, and its host publishes no robots rules. The YouTube one is used by `youtube-topic-plan`, the web one by `content-topic-research-plan`. |
+| PageSpeed Insights API | Lab speed results for a URL, and real-user figures when Google has enough visits for the page or the site | Free API key. A call with no key was refused on 2026-12-25 (HTTP 429, daily limit 0). Google's pages name no quota. | Official, read again on 2026-12-26, plus that one live call. Google's page says it plans to stop including real-user data in this API, and points to the Chrome UX Report API for that. The client in the [technical SEO audit](seo/workflows/seo-technical-audit/) was written from the documentation and has not been tried with a key. |
+| Chrome UX Report API | Real-user speed data for popular pages and sites, collected over 28 days | Free Google Cloud API key. 150 queries a minute for each project. | Official, read on 2026-12-26. No tool here calls it yet. |
+| Google Ads Keyword Planner | Google's own average monthly searches for a keyword, with advertiser competition and top of page bids. A list of keywords can be uploaded and the result downloaded | Free to use inside Google Ads, by hand. Google asks for an account with billing details entered. Its pages do not say that an ad has to run. An uploaded keyword may have 80 characters and 10 words at most. | Official, read on 2026-12-26: Google Ads help. The figure counts a keyword together with its close variants, is averaged over the months chosen (12 by default) and is rounded, so two spellings can carry the same figure and figures are never added. Competition counts advertisers and says nothing about the unpaid results. Google does not document the layout of the download, so [keyword research](seo/workflows/seo-keyword-research/) finds the columns by their words and prints which it took. It has not read a real download yet. |
+| Bing Webmaster Tools, keyword research | Phrases people search for in Bing, with Bing's search volumes, for one root keyword at a time: related, question and newly discovered keywords | Free account, by hand. Country, language, device and a period within the last six months can be set. | Official, read on 2026-12-26: Bing Webmaster Tools help. The page does not say whether the lists can be downloaded, so a user may have to copy rows into a sheet. The figures are for Bing, not for Google. |
+| Bing Webmaster Tools, search performance | Impressions, clicks and average position of the user's own site on Bing, by keyword, for up to six months, as a CSV | Free account. Download from the report. | Official, read on 2026-12-26. Bing counts an impression for each page of the site that shows, where Google counts one for the property, so the two are kept apart. |
+| Bing Webmaster Tools API | Keyword statistics, and link counts for the user's verified site | Free account, one key per user | Official, read on 2026-12-26. On that day the landing page still said that the legacy SOAP and POX APIs "will be retired on August 31, 2026", and pointed to the REST APIs. The keyword methods are listed with their parameters, but with no description of the fields they return, no sample answer and no limits. No tool here calls it for that reason. |
+| Autocomplete suggestions (Google, YouTube) | What people type after a seed phrase | No key. The address a browser's search box calls is undocumented: no published limits, and it can change without notice. Keep requests few and slow. | Official for what a suggestion is: Google's help page says predictions reflect real searches, and that autocomplete does not simply show the most common queries, so the order of suggestions is not a measure of demand. The endpoint itself: one live call, and its host publishes no robots rules. The YouTube one is used by `youtube-topic-plan`, the web one by `content-topic-research-plan` and `seo-keyword-research`. |
 | Stack Exchange API | Questions on the Stack Exchange network's public Q&A sites (one site per subject, such as cooking or gardening), with votes, views and whether an answer was accepted | No key needed for light use. A call without a key reported a daily allowance of 300. A reply can ask the caller to wait (`backoff`), and the same request should not be sent more than once a minute. | Official: the API's throttle page, plus live calls. Content is under CC BY-SA, so a quoted question keeps its link. Views are views of that question page, not searches. |
 | Wikimedia page views API | Monthly readers of any Wikipedia article since July 2015 | Free, no key. Wikimedia's policy asks scripts to send a User-Agent with contact information (an email or a website), and may block ones that do not. | Official: the page views reference and the User-Agent policy, plus live calls. Readers of one article stand in for interest over the year. They are not searches. |
-| Google Trends website | Relative interest over time, as a CSV export | Free, by hand | Memory |
+| Google Trends website | Relative interest over time, and the top and rising searches related to a term, each as a CSV download | Free, by hand | Official, read on 2026-12-26: Google Trends help. Values are shares of a sample, scaled from 0 to 100, with some noise added. They are not counts of searches. "Breakout" means growth of 5,000% or more. Google does not document the layout of the download. |
 | Google Trends API | Five years of scaled interest data | Alpha. Access by application only. | Official: still an application-only alpha on Google's developer page. |
 | Common Crawl web graphs | Which hosts and domains link to which | Free download over HTTPS, no account needed. The files are large: the release covering April to June 2026 has 121.1 million domains and 3.9 billion links between them. | Official: Common Crawl's blog post for that release. |
 
@@ -41,11 +45,11 @@ Checked on 2026-12-25. "Official" means the platform's own page was read. "Repor
 
 **Not fetched: Reddit and DuckDuckGo suggestions.** On 2026-12-25 Reddit's robots.txt closed the whole site to automated agents, and DuckDuckGo's closed query addresses below the root, which covers its suggestion address. Tools here do not call either. A user can paste questions they collected by hand.
 
-**Not available: exact Google search volumes.** No free source publishes them. Tools report ranges, relative interest or the user's own impressions, and say which.
+**Not available: exact Google search volumes.** No free source publishes them. The closest is Keyword Planner's rounded monthly average, which a user with a Google Ads account can download. Tools here read that download when the user has it and never add its figures. Otherwise they report the user's own impressions or relative interest, and say which.
 
 ### Google's documented rules that the tools rely on
 
-Read on Google's own pages on 2026-12-25. The tools treat these as facts. Every other threshold in a tool is called a rule of thumb.
+Read on Google's own pages on 2026-12-25, and the rows from "Redirects" down on 2026-12-26. The tools treat these as facts. Every other threshold in a tool is called a rule of thumb.
 
 | Rule | Where it is documented |
 |---|---|
@@ -62,6 +66,39 @@ Read on Google's own pages on 2026-12-25. The tools treat these as facts. Every 
 | Changing a page's date when its content has not substantially changed is named as a sign of content made for search engines. Adding or removing content only to seem fresh does not help. | "Creating helpful, reliable, people-first content" |
 | Core Web Vitals, good values: LCP within 2.5 seconds, INP under 200 milliseconds, CLS under 0.1 | "Understanding Core Web Vitals and Google search results" |
 | Search Console: position is the average of the topmost result; anonymized queries are left out of tables; the API returns up to 25,000 rows a request and 50,000 a day per site and search type | "Performance report" help page, "A deep dive into Search Console performance data filtering and limits", and the Search Analytics API reference |
+| Redirects: 301, 308 and a meta refresh of 0 seconds are permanent, and a signal that the target is the canonical. 302, 303, 307 and a refresh with a delay are temporary, and Google keeps the source in results. The page gives no number of hops | `developers.google.com/search/docs/crawling-indexing/301-redirects` |
+| Status codes, more: 5xx and 429 slow Google's crawling, and a URL is dropped from the index when the error persists. A 2xx answer does not guarantee indexing. A 2xx page that is empty or reads like an error is a soft 404 | `developers.google.com/crawling/docs/troubleshooting/http-status-codes` |
+| Links: Google can generally crawl a link only when it is an `a` element with an `href` that resolves to an address. A link without text is given as a bad example. For an image that is a link, the `alt` text is the anchor text | `developers.google.com/search/docs/crawling-indexing/links-crawlable` |
+| URLs: they are case-sensitive. Fragments are generally not supported to change the content of a page. Hyphens between words and few parameters are recommended, not required. Filters, session parameters and endless calendars are named as causes of crawling trouble | `developers.google.com/search/docs/crawling-indexing/url-structure` |
+| Robots meta tag: the rules Google supports, among them `noindex`, `nofollow`, `none`, `nosnippet` and `unavailable_after`. `noarchive`, `nocache` and `nositelinkssearchbox` are ignored. `X-Robots-Tag` takes the same rules and is the way to keep a file that is not HTML out of the index | `developers.google.com/search/docs/crawling-indexing/robots-meta-tag` |
+| Google indexes the phone version of a site, crawled with its smartphone agent. The page does not name the viewport tag | `developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing` |
+| hreflang, more: a region code alone is not valid. Codes outside the two standards are not supported. `x-default` is the value for a fallback page. Tags in the HTML, in an HTTP header and in a sitemap count the same | `developers.google.com/search/docs/specialty/international/localized-versions` |
+| Page experience: Core Web Vitals are used by Google's ranking systems. There is no single page experience signal, and Google tries to show the most relevant content even when page experience is poor | `developers.google.com/search/docs/appearance/page-experience` |
+| Structured data: JSON-LD, Microdata and RDFa are accepted, and JSON-LD is recommended. An item needs every property Google lists as required for its type to be eligible for a rich result, and correct markup does not guarantee one | The introduction to structured data and the general guidelines, Google Search Central |
+| Images: Google finds images in the `src` of an `img` element and does not index images set through CSS. The page calls `alt` the most important attribute for an image's metadata | `developers.google.com/search/docs/appearance/google-images` |
+| Sitemaps, more: a sitemap helps discovery and guarantees nothing. A site of about 500 pages or fewer that is well linked may not need one | The sitemaps overview and "Build and submit a sitemap", Google Search Central |
+| Googlebot, more: the 2MB limit applies to the uncompressed file. gzip, deflate and Brotli are supported. Crawling over HTTP/2 brings no ranking boost. `ETag` and `Last-Modified` are supported for caching | `developers.google.com/search/docs/crawling-indexing/googlebot` and `developers.google.com/crawling/docs/crawlers-fetchers/overview-google-crawlers` |
+| Crawl budget: Google's guide says it is meant mainly for sites with about 1 million pages or more, or 10,000 or more that change daily. For other sites an up-to-date sitemap and a look at the page indexing report are enough | `developers.google.com/crawling/docs/crawl-budget` |
+| Speed figures: Core Web Vitals are judged at the 75th percentile of page loads. For time to first byte, 0.8 seconds or less is a rough guide and more than 1.8 seconds is poor; it is not a Core Web Vital. A Lighthouse performance score of 90 or more is good, and below 50 is poor | `web.dev/articles/vitals`, `web.dev/articles/ttfb` and `developer.chrome.com/docs/lighthouse/performance/performance-scoring` |
+
+### Format rules the tools rely on
+
+Read on the pages named on 2026-12-26. They are rules of the formats themselves, not of a search engine. Two were read from a summary of the page and not word for word: the 304 answer and the feed link.
+
+| Rule | Where it is documented |
+|---|---|
+| RSS 2.0: every part of an item is optional, but an item needs a title or a description; `pubDate` is the day the item was published; `guid` identifies an item | RSS 2.0 specification, RSS Advisory Board |
+| Atom: every entry has an `id`, a `title` and an `updated`; `updated` is the last change the publisher considers significant; `published` is optional | RFC 4287 |
+| HTTP: a server may send `ETag` and `Last-Modified` with a file. A request that sends them back can be answered with 304 and no body when nothing changed. Whether a given server does so is not known before it is tried | RFC 9110 |
+| A `link` element with `rel="alternate"` and the type `application/rss+xml` or `application/atom+xml` points to a page's feed | HTML standard (WHATWG), link type "alternate" |
+| Google asks that a news sitemap holds only articles of the last two days, each with a title and a publication date | "News sitemaps", Google Search Central |
+| Google uses a sitemap's `lastmod` only when it is consistently and verifiably accurate | "Build and submit a sitemap", Google Search Central |
+| iCalendar: a line ends with CRLF and should not be longer than 75 octets. An event needs `UID`, `DTSTAMP` and `DTSTART`. The `DTEND` of an all-day event is the day after it. A time without a zone means the same clock time wherever the reader is | RFC 5545 |
+| Excel stores a date as a count of days. Counted from 30 December 1899 the count is right for every date from 1 March 1900 on, because Excel wrongly treats 1900 as a leap year. A second system counts from 1 January 1904 | Microsoft Support, "Date systems in Excel", and Microsoft Learn on the year 1900 |
+| The two-letter language codes (184) and region codes (249) that the technical SEO audit accepts in an hreflang value | IANA Language Subtag Registry, the file dated 2026-12-19, read on 2026-12-26. The lists change, so the tool says which file it carries |
+| HTTP: a status of 400 to 499 means the request failed on the client's side, 500 to 599 on the server's. 404 says the page was not found and 410 that it is gone | RFC 9110. Long-standing, and not read again for this tool |
+
+Neither feed format sets how many items a feed holds. "The latest 10 to 20" is a rule of thumb.
 
 ### YouTube
 
@@ -74,6 +111,32 @@ Read on Google's own pages on 2026-12-25. The tools treat these as facts. Every 
 | YouTube Studio exports | Retention, click rate, traffic sources and revenue for the user's own channel | Free, by hand | Memory |
 
 **Not available: another channel's private numbers.** Click rate, retention, revenue and sponsorship fees are never public.
+
+### Social networks: length limits, and exports of your own posts
+
+Read on each network's own page on 2026-12-26. The [social content calendar](social/workflows/social-content-calendar/) checks a text against these limits and against no others.
+
+| Network | Limit | Where it is documented |
+|---|---|---|
+| X | 280 for a standard post. Every link counts 23, an emoji counts 2, and so does a character outside a few ranges that hold Latin and similar scripts | X's developer page on counting characters, and the configuration file it links to |
+| LinkedIn | 3,000 characters for a post | LinkedIn Help, on posts |
+| Instagram | 2,200 characters for a caption, and 30 hashtags | Meta's developer reference for Instagram media |
+| Threads | 500 characters for a text post. An emoji counts as its number of bytes in UTF-8 | Meta's developer page on Threads posts |
+| TikTok | 2,200 for a video's caption; for a photo post 90 for the title and 4,000 for the description, in UTF-16 units | TikTok's reference for its posting API. What the app itself allows was not found |
+| YouTube | 100 characters for a title, 5,000 for a description | YouTube Data API reference, videos |
+| Pinterest | 100 characters for a Pin's title, 800 for its description | Pinterest Help, on Pin specs |
+| Bluesky | 300 characters as a reader sees them | Bluesky's published post format |
+| Mastodon | 500 characters by default | Mastodon's documentation, on posting |
+
+**Not confirmed, so no tool states it or checks it:** a text limit for Facebook and for Google Business Profile; the limit of X's longer posts for paying accounts; how many hashtags Instagram recommends (its developer page allows 30; a figure of 5 from its Help Center was reported once, and the page could not be opened a second time); whether a link in an Instagram caption can be tapped.
+
+| Source | What it gives | Access | Checked |
+|---|---|---|---|
+| Your own export of past posts | One row for each post with what the network counted: times seen, likes, comments, shares, saves, clicks | Free, from the network's insights or analytics screen. [Where each one is](social/workflows/social-content-calendar/references/exports.md) | Official: the help pages of Meta Business Suite, LinkedIn, TikTok, YouTube and Pinterest were read. None lists the columns of its file. LinkedIn says the export of a Page is XLS, the old Excel format |
+| X's export of post analytics | The same, for X | Not confirmed | No help page of X that describes an export was found |
+| Threads, Mastodon, Bluesky, Google Business Profile | No file with results for each post | Threads shows insights on screen. Mastodon and Bluesky let you download your posts, without results. Google's report covers the profile as a whole | Official |
+
+**Not available: other accounts' results.** How often another account's post was seen, saved or clicked is never public. A study of "the best time to post" describes other people's followers.
 
 ### Ads, social and communities
 
@@ -101,10 +164,18 @@ Books and sites whose ideas the tools use or will use. This is a list to learn f
 | YouTube features and limits | YouTube Help, and the listing limits recorded in [platform-rules.md](youtube/skills/youtube-seo-pack/references/platform-rules.md) |
 | How Google Search works | [Google Search Central documentation](https://developers.google.com/search/docs) |
 | Search Console limits | [Usage limits](https://developers.google.com/webmaster-tools/limits) |
-| Page speed | [PageSpeed Insights API](https://developers.google.com/speed/docs/insights/v5/get-started), [Chrome UX Report API](https://developer.chrome.com/docs/crux/api) |
+| Page speed | [PageSpeed Insights API](https://developers.google.com/speed/docs/insights/v5/get-started), [Chrome UX Report API](https://developer.chrome.com/docs/crux/api), [Web Vitals](https://web.dev/articles/vitals), [Time to first byte](https://web.dev/articles/ttfb), [Lighthouse performance scoring](https://developer.chrome.com/docs/lighthouse/performance/performance-scoring) |
 | Google Trends API | [Alpha access page](https://developers.google.com/search/apis/trends) |
-| Bing | [Bing Webmaster Tools API](https://learn.microsoft.com/en-gb/bingwebmaster/) |
+| Bing | [Bing Webmaster Tools API](https://learn.microsoft.com/en-gb/bingwebmaster/), [Keyword research](https://www.bing.com/webmasters/help/keyword-research-628070b6), [Search performance](https://www.bing.com/webmasters/help/search-performance-c680da36) |
+| Keyword Planner | Google Ads help, answers [7337243](https://support.google.com/google-ads/answer/7337243), [3022575](https://support.google.com/google-ads/answer/3022575) and [6325025](https://support.google.com/google-ads/answer/6325025) |
+| How Search Console counts impressions and positions | Search Console help, answers [7042828](https://support.google.com/webmasters/answer/7042828) and [7576553](https://support.google.com/webmasters/answer/7576553) |
+| Google Trends | Trends help, answers [4365533](https://support.google.com/trends/answer/4365533), [4355000](https://support.google.com/trends/answer/4355000) and [4359550](https://support.google.com/trends/answer/4359550), and [Google's guide to Trends for site owners](https://developers.google.com/search/docs/monitor-debug/trends-start) |
+| Search suggestions | [How Google autocomplete predictions work](https://support.google.com/websearch/answer/7368877) |
 | Link graphs | [Common Crawl blog](https://commoncrawl.org/blog) |
+| How X counts the characters of a post | [Counting characters](https://docs.x.com/fundamentals/counting-characters) |
+| Calendar files | [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545) |
+| How Google crawls | [Google's crawling documentation](https://developers.google.com/crawling/docs/crawl-budget): crawl budget, status codes, robots.txt |
+| Language and region codes | [IANA Language Subtag Registry](https://www.iana.org/assignments/language-subtag-registry) |
 
 ### Books
 

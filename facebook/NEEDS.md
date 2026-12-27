@@ -65,7 +65,7 @@ What Page, for whom, about what.
 | 15 | Group listening report | Skill | P2 | What your buyers ask in Groups, from threads you paste in. |
 | 16 | Moment and season calendar | Skill | P2 | Seasonal dates, local events and industry moments worth a post. |
 | 17 | Pillar and series planner | Skill | P2 | Ideas grouped into repeatable weekly series. |
-| 18 | 30-day content calendar | Skill | P1 | A month of posts by pillar, format, owner and date. |
+| 18 | 30-day content calendar | Skill | P1 | A month of posts by pillar, format, owner and date. Built for every network, Facebook included, as [social-content-calendar](../social/workflows/social-content-calendar/). |
 
 ---
 
