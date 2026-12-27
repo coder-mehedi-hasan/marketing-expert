@@ -7,7 +7,7 @@ This is a free library of marketing skills and workflows for AI agents. Marketer
 1. **Build a mapped need.** [ROADMAP.md](ROADMAP.md) is the build list for every area. YouTube and Facebook also have a detailed map: [YouTube](youtube/NEEDS.md), [Facebook](facebook/NEEDS.md).
 2. **Report a bug.** A script fails, a platform limit is out of date, or a skill gives advice that is wrong.
 3. **Improve a skill.** Clearer instructions, a better example, a case the skill misses.
-4. **Start a new area.** Email, SEO, LinkedIn, TikTok and others are open. Write the `NEEDS.md` map for the area first, then build from it.
+4. **Start a new area.** Email, LinkedIn, TikTok and others are open. Write the `NEEDS.md` map for the area first, then build from it.
 5. **Fix the docs.** Typos, unclear steps, broken links.
 
 ## Before you start

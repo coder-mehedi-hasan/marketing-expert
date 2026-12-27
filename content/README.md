@@ -2,8 +2,10 @@
 
 Workflows for auditing, planning and improving the written content on a website: the blog first.
 
-- **4 built**: the blog audit, the content refresh plan, the topic research plan and the content gap analysis, below.
-- **2 planned next**, in build order: rival content tracker, social content calendar. They are listed in [ROADMAP.md](../ROADMAP.md).
+- **5 built**: the blog audit, the content refresh plan, the topic research plan, the content gap analysis and the rival tracker, below.
+- **Built next door**: the social content calendar. It works for every network, so it lives in [social/](../social/). It takes the run folders of the tools here and turns their pages into posts.
+- **Also next door**: the technical SEO audit, in [seo/](../seo/). It runs on the same crawler and asks whether a search engine can reach and index the pages at all. On a site with broken pages or a wrong `noindex`, run it before the tools here.
+- **And keyword research**, also in [seo/](../seo/). The topic research plan here finds questions to write about. Keyword research takes all searches around a subject, puts the free figures beside them and says which page should aim at which search.
 
 ## Start here
 
@@ -13,12 +15,15 @@ Workflows for auditing, planning and improving the written content on a website:
 | Know which pages to rework first, why each one fell, and what to change on it | [content-refresh-plan](workflows/content-refresh-plan/) |
 | Know what to write next, with evidence that people ask for it | [content-topic-research-plan](workflows/content-topic-research-plan/) |
 | Know what rival sites have written that you have not, and which of it is worth a page | [content-gap-analysis](workflows/content-gap-analysis/) |
+| Know what rival sites published, changed and removed since your last look | [content-rival-tracker](workflows/content-rival-tracker/) |
 
 The first two work in a row. The audit looks at the whole blog and gives every post one decision. The refresh plan takes the posts that get work, finds out what happened to each, and writes the brief a writer needs. Give the refresh plan the audit's run folder and it reuses the pages and the decisions. It also runs on its own, from a Search Console export or a list of pages.
 
 The topic research plan looks the other way: at what the blog does not have yet. It can use the audit's run folder too, so no page is fetched twice, and when a topic belongs on a page that exists it says so instead of planning a second page.
 
 The content gap analysis looks sideways: at what rival sites have published. It can use the audit's run folder for your pages and the topic research plan's run folder for what your own customers asked, so a gap that customers also ask about stands out from one that only rivals write about.
+
+The rival tracker is the repeated look. The gap analysis compares everything once. The tracker takes a snapshot every few weeks and shows what moved in between. It names what your gap analysis and your topic research plan already decided, so a theme you planned is not planned twice.
 
 ## Workflows
 
@@ -70,6 +75,19 @@ Reads what rival sites have published, groups it into topics, checks each agains
 - **Cost**: nothing. No key and no account. About five minutes for each rival with 150 pages.
 - **What it will not do**: say what a rival ranks for, how much traffic a page gets or how many people search for a topic. No free source shows that for another site. "Three of three rivals have a page on it" says the topic is common among the sites you chose, not that people ask for it.
 
+### [content-rival-tracker](workflows/content-rival-tracker/)
+
+Shows what rival sites published, rewrote and took away since your last look, and how often each one publishes.
+
+- **You give**: two to ten rival sites, chosen by you, and the part of each that holds its articles. Better with your own site, to see your own pace beside theirs, a list of your own pages from a blog audit or a gap analysis, and a finished topic research plan.
+- **You get**: a one-page digest (`rival-digest.md`): what to do first, what to act on, what to watch, what each rival published, changed and removed, how often each publishes, and the day of the next look. Plus a sheet with every event (`changes.csv`) and a sheet of the actions (`actions.csv`).
+- **How it works**: it keeps one folder between runs. Each run takes a snapshot of what every rival lists in its sitemaps and feeds. Two snapshots compared show what happened in between. The first run gives a baseline: what the sites state they published in the last 90 days.
+- **What it shows**: new pages, grouped into themes when several share a word, with how many rivals wrote on a theme and whether the theme is new for them. Pages a rival says it changed, with what differs in title, headings and length when the page was read both times. Pages a rival no longer lists, with what the address answers now. Pages per month for each site.
+- **The decisions**: act, watch or ignore for each finding. They are remembered: a watched subject is pointed out when it comes back, an ignored theme shows the reason you gave, and last month's actions are listed again as still open. Nothing leaves the watch list without a line that says so.
+- **How it reads a rival**: always within the site's robots.txt, under a name that says what it is, one request at a time, two seconds apart or as long as the site asks. At most once in 20 hours, a few dozen pages a look, and it stops when the site refuses. An unchanged sitemap or feed is not sent again when the server supports that. None of a rival's text is kept.
+- **Cost**: nothing. No key and no account. A look takes a few minutes for each rival.
+- **What it will not do**: say which of a rival's pages rank, get traffic, are shared or linked. Paid trackers estimate those, and no free source shows them. It cannot see a page that is in no sitemap and no feed, and a feed alone shows only its latest items.
+
 ## What free data can and cannot do here
 
 | These tools have | These tools do not have |
@@ -80,8 +98,9 @@ Reads what rival sites have published, groups it into topics, checks each agains
 | Questions people ask, with where each one was seen | How many people ask. Google says its suggestions are not a ranking of the most common searches |
 | What happened to each of your pages between two periods | The results page itself. A fall in position says that others moved ahead, not who or why |
 | What rival sites published: titles, headings, lengths and stated dates | What rivals rank for, their traffic, and whether anyone reads a page |
+| What rival sites published, changed and removed between two looks, and how often they publish | Traffic, rankings, shares and links of a rival's new page. Pages that are in no sitemap and no feed |
 
-Real clicks from your own Search Console are better than the traffic estimates paid tools show for your site. The gap is on the competitor side. The content gap analysis covers the part of it that public pages can show: what rivals published, not what works for them.
+Real clicks from your own Search Console are better than the traffic estimates paid tools show for your site. The gap is on the competitor side. The content gap analysis and the rival tracker cover the part of it that public pages, sitemaps and feeds can show: what rivals published and changed, not what works for them.
 
 ## The shared parts
 
@@ -91,4 +110,6 @@ It follows Google's documented rules for robots.txt, redirects and sitemaps. [SO
 
 Every tool that takes a Search Console or analytics export uses [gscexport.py](workflows/content-blog-audit/scripts/gscexport.py). It finds columns by the words in their headers, tells two periods apart, reads the zip as Search Console delivers it, and keeps "not known" apart from zero: an export from the screen stops at 1,000 rows, so a page missing from a full file is never counted as having no traffic.
 
-Crawl only a site you own or have permission to audit. The content gap analysis is the one tool here that reads other people's sites, and it does so under stricter rules of its own: [reading-rivals.md](workflows/content-gap-analysis/references/reading-rivals.md).
+Crawl only a site you own or have permission to audit. The content gap analysis and the rival tracker are the two tools here that read other people's sites, and they do so under stricter rules of their own: the gap analysis in its [reading-rivals.md](workflows/content-gap-analysis/references/reading-rivals.md), the tracker in its [reading-rivals.md](workflows/content-rival-tracker/references/reading-rivals.md).
+
+The rival tracker reads RSS and Atom feeds with [feedread.py](workflows/content-rival-tracker/scripts/feedread.py). It is a file of its own, with its own tests, so that another tool can copy it.

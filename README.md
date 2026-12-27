@@ -10,10 +10,12 @@ The aim is a free tool for every job that paid marketing workflow products do. [
 
 | Area | Built | Mapped |
 |---|---|---|
-| [Content](content/) | 4 workflows | [2 more planned next](ROADMAP.md#build-order) |
+| [Content](content/) | 5 workflows | The content list is built |
+| [Social](social/) | 1 workflow | [What comes next](ROADMAP.md#build-order) |
+| [SEO](seo/) | 2 workflows | [5 more SEO jobs](ROADMAP.md) |
 | [YouTube](youtube/) | 5 workflows, 8 skills | [81 needs](youtube/NEEDS.md) |
 | [Facebook](facebook/) | Not started | [80 needs](facebook/NEEDS.md) |
-| SEO, research, ads, outreach, Reddit, AI visibility | Not started | [26 workflow jobs](ROADMAP.md) |
+| Research, ads, outreach, conversion, Reddit, AI visibility | Not started | [19 workflow jobs](ROADMAP.md) |
 
 **Skill**: expert method for one job, such as writing titles or reading a retention curve. A folder with a `SKILL.md` and, where useful, reference notes and a helper script.
 
@@ -27,8 +29,26 @@ The aim is a free tool for every job that paid marketing workflow products do. [
 | [content-refresh-plan](content/workflows/content-refresh-plan/) | Workflow | The pages that lost search clicks or sit just short of the top, what happened to each, one brief per page for the writer, and a week-by-week schedule |
 | [content-topic-research-plan](content/workflows/content-topic-research-plan/) | Workflow | What to write next: the questions people ask about your subject, grouped into topics, checked against the pages you already have, with one brief per topic and a schedule |
 | [content-gap-analysis](content/workflows/content-gap-analysis/) | Workflow | What rival sites have published that your site has not: their pages grouped into topics, checked against yours, with what only you have, one brief per chosen topic and a schedule |
+| [content-rival-tracker](content/workflows/content-rival-tracker/) | Workflow | What rival sites published, changed and removed since your last look, the themes several of them wrote on, how often each publishes, and a one-page digest with what to act on, watch or ignore |
 
-Content tools are built first. The next two are in the [build order](ROADMAP.md#build-order), and details are in the [content catalog](content/README.md).
+Content tools were built first. Details are in the [content catalog](content/README.md), and what comes next is in the [build order](ROADMAP.md#build-order).
+
+## The social pack
+
+| Name | Type | What you get |
+|---|---|---|
+| [social-content-calendar](social/workflows/social-content-calendar/) | Workflow | A month of posts for any network, each one written and dated, from your own dates, pages, themes and past results. With a sheet for whoever posts, a list of pictures and videos to make, a calendar file, and a check after the month of what went out |
+
+It takes the run folders of the content tools and turns their pages into posts. Details are in the [social catalog](social/README.md).
+
+## The SEO pack
+
+| Name | Type | What you get |
+|---|---|---|
+| [seo-technical-audit](seo/workflows/seo-technical-audit/) | Workflow | A crawl of your site and 94 technical checks, each marked as documented by Google or as a rule of thumb. Every finding gets a decision: fix, on purpose, ask or later. You get a short fix list in order, every address behind it, and after the fixes a comparison with the last audit |
+| [seo-keyword-research](seo/workflows/seo-keyword-research/) | Workflow | The searches around your subject, each with every free figure beside the name of its source: Google's own monthly figure when you download it from Keyword Planner, and your position, clicks and the page Google shows, from Search Console. Grouped into families, checked against your pages, and ending in a keyword map with one main keyword per page and a brief for each page worth the work. No invented volumes and no made-up difficulty score |
+
+Both run on the same crawler as the content tools. Details are in the [SEO catalog](seo/README.md).
 
 ## The YouTube pack
 
@@ -61,7 +81,7 @@ git clone https://github.com/coder-mehedi-hasan/marketing-expert.git
 ```
 
 ```bash
-mkdir -p ~/.claude/skills && cp -R marketing-expert/content/workflows/* marketing-expert/youtube/skills/* marketing-expert/youtube/workflows/* ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -R marketing-expert/content/workflows/* marketing-expert/social/workflows/* marketing-expert/seo/workflows/* marketing-expert/youtube/skills/* marketing-expert/youtube/workflows/* ~/.claude/skills/
 ```
 
 For one project only, copy them into that project's `.claude/skills/` folder instead.
@@ -76,6 +96,10 @@ Then ask in plain words, for example:
 - "These posts used to do well. Make a refresh plan with a brief for each one"
 - "What should we write next about home composting? We have no keyword tool"
 - "What are these three competitors writing about that we are not?"
+- "Keep track of these four blogs and tell me each month what they published and changed"
+- "Plan next month's posts for LinkedIn and Instagram from our launch dates and these blog posts"
+- "Run a technical SEO audit of our site and tell me what to fix first"
+- "Do keyword research for standing desks and tell me which page should aim at which search"
 - "Find video topics for our podcast editing software"
 - "Audit these three YouTube channels against ours"
 - "Write titles for a video about fixing echo in podcast audio"
@@ -88,11 +112,14 @@ Then ask in plain words, for example:
 |---|---|
 | Python 3.8 or later, standard library only | The helper scripts. Nothing to install with pip. |
 | A free YouTube Data API key | The five YouTube workflows. [Setup takes five steps](youtube/workflows/youtube-topic-plan/references/api-key-setup.md). |
-| A Search Console export | Optional for the blog audit, to add real clicks and positions: [how to export it](content/workflows/content-blog-audit/references/search-console-export.md). The refresh plan is built on it: [which exports it reads](content/workflows/content-refresh-plan/references/search-console-export.md). |
+| An export of your past posts | Optional for the social content calendar, to learn from your own results: [where each network keeps it](social/workflows/social-content-calendar/references/exports.md). |
+| A Search Console export | Optional for the blog audit, to add real clicks and positions: [how to export it](content/workflows/content-blog-audit/references/search-console-export.md). The refresh plan is built on it: [which exports it reads](content/workflows/content-refresh-plan/references/search-console-export.md). Keyword research reads the queries export to show where the site stands: [which exports help](seo/workflows/seo-keyword-research/references/sources.md). |
+| A Keyword Planner download | Optional for keyword research, and its only source of Google's monthly search figures. Keyword Planner is a tool inside Google Ads, and Google asks for an account with billing details entered: [the round trip](seo/workflows/seo-keyword-research/references/sources.md). Without it the tool gives no search figure and invents none. |
+| A free PageSpeed Insights API key | Optional for the speed test of the technical SEO audit: [how to get one and where to put it](seo/workflows/seo-technical-audit/references/search-console-and-speed.md). The audit also takes the Search Console export of your pages, to order its fix list by clicks. |
 
-The four content workflows and the eight YouTube skills need no key and no account. The caption audit and the sponsorship tracker also run from your own spreadsheet, with no key.
+The five content workflows, the social content calendar, the two SEO workflows and the eight YouTube skills need no key and no account. Only the audit's optional speed test needs a key, and only the optional Keyword Planner figures need a Google Ads account. The caption audit and the sponsorship tracker also run from your own spreadsheet, with no key.
 
-Keep your API key in the `YOUTUBE_API_KEY` environment variable. The scripts read it from there and never print or save it. Do not put a key in a file in this repository.
+Keep your API key in the `YOUTUBE_API_KEY` environment variable, and a PageSpeed key in `PAGESPEED_API_KEY`. The scripts read it from there and never print or save it. Do not put a key in a file in this repository.
 
 ## Tests
 
@@ -102,7 +129,7 @@ Every script has tests that run with no network and no API key:
 ./run_tests.sh
 ```
 
-The YouTube workflows are tested against a stand-in for the YouTube API that returns canned responses in the real API's shape. The site crawler is tested against a stand-in website.
+The YouTube workflows are tested against a stand-in for the YouTube API that returns canned responses in the real API's shape. The site crawler is tested against a stand-in website. The PageSpeed client is tested against canned answers and has not been tried with a real key. Keyword research is tested against a stand-in for Google's suggestion address and against invented files in the shape of a Keyword Planner, Trends and Bing download. It has not read a real one of those three files yet.
 
 ## Principles
 
@@ -118,7 +145,7 @@ Contributions are welcome, from marketers as well as developers. The full guide 
 
 1. Pick an unbuilt item from [ROADMAP.md](ROADMAP.md) or a `NEEDS.md` file, or propose one in an issue.
 2. Copy the layout of an existing skill: `SKILL.md`, then `references/` and `scripts/` if they are needed.
-3. Start the folder and the `name` with the area, such as `content-`, `youtube-` or `facebook-`.
+3. Start the folder and the `name` with the area, such as `content-`, `seo-`, `social-`, `youtube-` or `facebook-`.
 4. Write the `description` to say what the skill does and when to use it. Agents choose a skill from that text alone.
 5. Give every script a test file that runs offline, and run `./run_tests.sh`.
 6. Use free data sources only, and keep keys out of the repository.
