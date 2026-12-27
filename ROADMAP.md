@@ -28,7 +28,7 @@ The list will grow past this one catalog. Any marketing job with a free data sou
 
 ## The 33 workflow jobs
 
-Nine built, 24 open. They are grouped by the data they need, because that decides how close a free version can get. The order to build them in is under [Build order](#build-order): content tools come first.
+Ten built, 23 open. They are grouped by the data they need, because that decides how close a free version can get. The order to build them in is under [Build order](#build-order): content tools come first.
 
 ### 1. Site crawl
 
@@ -52,7 +52,7 @@ Search Console shows clicks and queries for the user's own site at no cost. No f
 | Blog audit | [content-blog-audit](content/workflows/content-blog-audit/) | Built | Partial | Joins a crawl of the blog with the Search Console export and gives every post one decision: keep, refresh, expand, retitle, merge, remove or review. Finds posts losing clicks, thin and old posts, near-duplicates and posts competing for one query. No search volumes, and links from other sites only when the user adds the linked pages export. |
 | Content refresh plan | [content-refresh-plan](content/workflows/content-refresh-plan/) | Built | Partial | Compares two periods of the Search Console export, and last year when given, says what happened to each falling page (lost position, fewer searches, fewer clicks in the same place, gone, or a slow fade over the year), reads the pages and writes one brief per page plus a schedule. No rival pages, no search volumes, no forecast. |
 | Keyword research | [seo-keyword-research](seo/workflows/seo-keyword-research/) | Built | Partial | Collects searches from Google's suggestions, the user's Search Console and Bing exports, a Google Trends download and the user's own lists, and maps them to the site's pages: one main keyword per page, and a brief for each page worth the work. Monthly search figures come only from the user's own Keyword Planner download, rounded as Google gives them, and are never added or invented. No difficulty score, because that rests on link data nobody gives away. It shows the site's footing and the page Google already lists instead. |
-| Topic cluster map | `seo-topic-cluster-map` | Not built | Partial | Groups a keyword list by meaning and by the pages that already rank. Same volume limit as keyword research. |
+| Topic cluster map | [seo-topic-cluster-map](seo/workflows/seo-topic-cluster-map/) | Built | Partial | Groups a keyword list into clusters and topics by the words of the searches, and checks each cluster against the site: the page Google shows, the position, and the links between the pages. Paid tools group by the results pages of every search, bought in bulk. No free, official source gives those to a new user, so this tool names the pairs where the answer is open, a person or an agent writes down those results pages, and it compares them. Each cluster gets a decision, each topic a hub page, and the links to add are listed. Same volume limit as keyword research. |
 | Topic research plan | [content-topic-research-plan](content/workflows/content-topic-research-plan/) | Built | Partial | Collects the questions people ask from Google's search suggestions, Stack Exchange, the user's own support and sales questions and their Search Console queries. Groups them into topics, compares each with the pages the site already has, and writes one brief per topic plus a schedule. No search volumes and no difficulty scores: it shows where each question was seen instead. |
 | Content gap analysis | [content-gap-analysis](content/workflows/content-gap-analysis/) | Built | Partial | Reads up to five rival sites from their sitemaps and public pages, slowly and within their robots.txt, groups their pages into topics, and checks what the user's site has on each. Lists what only the user has, and writes one brief per chosen topic plus a schedule. It shows what rivals published, not what they rank for or how much traffic they get: no free source shows either. |
 | Social content calendar | [social-content-calendar](social/workflows/social-content-calendar/) | Built | Full | Plans and writes a month of posts for any network from the user's own dates, pages, themes and weekly capacity. Reads each network's export of past posts and shows what did clearly better or worse than the user's own usual post. Checks every text against the limit its network publishes, and compares the plan with what went out. It has no figures from other accounts, names no best time to post, and publishes nothing. |
@@ -155,7 +155,7 @@ The reference library's 388 skills, by group, and where the same jobs will live 
 | Content | 29 | `content/` | 5 workflows (the blog audit, the content refresh plan, the topic research plan, the content gap analysis and the rival content tracker) |
 | Ads | 28 | `ads/` | 0 |
 | AI visibility | 27 | `ai-visibility/` | 0 |
-| SEO | 25 | `seo/` | 2 workflows (the technical SEO audit and keyword research) |
+| SEO | 25 | `seo/` | 3 workflows (the technical SEO audit, keyword research and the topic cluster map) |
 | Brand | 25 | `brand/` | 0 |
 | Email | 21 | `email/` | 0 |
 | Social | 19 | `facebook/`, `social/` | 1 workflow (the social content calendar, in `social/`). 80 Facebook needs mapped |
@@ -167,7 +167,7 @@ Content comes first. The content tools are the ones a marketer uses every week, 
 
 1. **Content tools.** In this order: blog audit (built), content refresh plan (built), topic research plan (built), content gap analysis (built), rival content tracker (built), social content calendar (built). All six are done. The blog audit brought two parts that the later tools reuse: the site crawler (`sitecrawl.py`) that reads the posts, and the reader for Search Console exports (`gscexport.py`).
 2. **Site crawl group.** The technical SEO audit (built), then the other five. They run on the same crawler, and free data matches paid data.
-3. **The rest of the own search data group.** Keyword research (built), then the topic cluster map.
+3. **The rest of the own search data group.** Keyword research (built) and the topic cluster map (built). The group is done.
 4. **Public web research group.** Each tool stands alone, so several people can build at once.
 5. **Reddit group**, after checking Reddit's current access rules.
 6. **AI answers group.** Start with the prompt set, which needs no data.

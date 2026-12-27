@@ -41,7 +41,7 @@ Checked on 2026-12-25. "Official" means the platform's own page was read. "Repor
 | Google Trends API | Five years of scaled interest data | Alpha. Access by application only. | Official: still an application-only alpha on Google's developer page. |
 | Common Crawl web graphs | Which hosts and domains link to which | Free download over HTTPS, no account needed. The files are large: the release covering April to June 2026 has 121.1 million domains and 3.9 billion links between them. | Official: Common Crawl's blog post for that release. |
 
-**Not available: a free Google search results API.** Google's Custom Search JSON API is closed to new customers and Google's own overview page gives 2027-01-01 as the date the service ends. Tools that need search results use the agent's own web search, or pages the user pastes.
+**Not available: a free search results API.** Google's Custom Search JSON API is closed to new customers and Google's own overview page gives 2027-01-01 as the date the service ends. Microsoft retired the Bing Search APIs on 2025-08-11, with no new sign-ups (its lifecycle announcement, read on 2026-12-27). So a new user has no free, official way to fetch results pages in bulk from Google or Bing. Tools that need search results use the agent's own web search, pages the user pastes, or results pages a person writes down, as the [topic cluster map](seo/workflows/seo-topic-cluster-map/references/sources.md) does for the few searches where a decision is open.
 
 **Not fetched: Reddit and DuckDuckGo suggestions.** On 2026-12-25 Reddit's robots.txt closed the whole site to automated agents, and DuckDuckGo's closed query addresses below the root, which covers its suggestion address. Tools here do not call either. A user can paste questions they collected by hand.
 
@@ -49,7 +49,7 @@ Checked on 2026-12-25. "Official" means the platform's own page was read. "Repor
 
 ### Google's documented rules that the tools rely on
 
-Read on Google's own pages on 2026-12-25, and the rows from "Redirects" down on 2026-12-26. The tools treat these as facts. Every other threshold in a tool is called a rule of thumb.
+Read on Google's own pages on 2026-12-25, the rows from "Redirects" down on 2026-12-26, and the last three rows on 2026-12-27. The tools treat these as facts. Every other threshold in a tool is called a rule of thumb.
 
 | Rule | Where it is documented |
 |---|---|
@@ -80,6 +80,11 @@ Read on Google's own pages on 2026-12-25, and the rows from "Redirects" down on 
 | Googlebot, more: the 2MB limit applies to the uncompressed file. gzip, deflate and Brotli are supported. Crawling over HTTP/2 brings no ranking boost. `ETag` and `Last-Modified` are supported for caching | `developers.google.com/search/docs/crawling-indexing/googlebot` and `developers.google.com/crawling/docs/crawlers-fetchers/overview-google-crawlers` |
 | Crawl budget: Google's guide says it is meant mainly for sites with about 1 million pages or more, or 10,000 or more that change daily. For other sites an up-to-date sitemap and a look at the page indexing report are enough | `developers.google.com/crawling/docs/crawl-budget` |
 | Speed figures: Core Web Vitals are judged at the 75th percentile of page loads. For time to first byte, 0.8 seconds or less is a rough guide and more than 1.8 seconds is poor; it is not a Core Web Vital. A Lighthouse performance score of 90 or more is good, and below 50 is poor | `web.dev/articles/vitals`, `web.dev/articles/ttfb` and `developer.chrome.com/docs/lighthouse/performance/performance-scoring` |
+| Links inside a site: Google uses links to find pages and as a signal of relevancy. Every page the owner cares about should have a link from at least one other page of the site. There is no ideal number of links. Anchor text should be descriptive and reasonably concise, generic text such as "click here" is a bad example, and stuffing it with keywords is against the spam policies | `developers.google.com/search/docs/crawling-indexing/links-crawlable` |
+| Site structure: Google works out how pages relate from the links between them, and can use the number of links to a page inside a site to infer its importance relative to the other pages. It generally does not read the structure of a site from its URLs. The page is written for shops, and its statements on links are general | `developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure` |
+| Organising a site: a logical organisation can help search engines and users understand how pages relate, and the guide says not to rush into reorganising a site. Grouping pages in directories is advised for sites of more than a few thousand URLs, as a help for crawling | `developers.google.com/search/docs/fundamentals/seo-starter-guide` |
+
+**Not documented by Google: topic clusters, pillar pages and keyword cannibalisation.** The four pages read for the topic cluster map on 2026-12-27 (links, the SEO Starter Guide, site structure for shops and breadcrumb markup) hold no rule that the pages on one subject should be grouped around a central page, no statement that linking related pages to each other improves ranking, no recommended number of internal links, and nothing on two pages of one site competing for one search. These are words and methods of the trade. The topic cluster map uses them as a way of planning and calls them rules of thumb. Its measure for "two searches, one page", three or more shared addresses among the first ten results, is a convention of the trade too.
 
 ### Format rules the tools rely on
 
@@ -164,6 +169,8 @@ Books and sites whose ideas the tools use or will use. This is a list to learn f
 | YouTube features and limits | YouTube Help, and the listing limits recorded in [platform-rules.md](youtube/skills/youtube-seo-pack/references/platform-rules.md) |
 | How Google Search works | [Google Search Central documentation](https://developers.google.com/search/docs) |
 | Search Console limits | [Usage limits](https://developers.google.com/webmaster-tools/limits) |
+| Links and site structure | Google's pages on [links](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) and on [site structure for shops](https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure), and the [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) |
+| Search results by program | [Custom Search JSON API overview](https://developers.google.com/custom-search/v1/overview), and Microsoft's [announcement on the Bing Search APIs](https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement) |
 | Page speed | [PageSpeed Insights API](https://developers.google.com/speed/docs/insights/v5/get-started), [Chrome UX Report API](https://developer.chrome.com/docs/crux/api), [Web Vitals](https://web.dev/articles/vitals), [Time to first byte](https://web.dev/articles/ttfb), [Lighthouse performance scoring](https://developer.chrome.com/docs/lighthouse/performance/performance-scoring) |
 | Google Trends API | [Alpha access page](https://developers.google.com/search/apis/trends) |
 | Bing | [Bing Webmaster Tools API](https://learn.microsoft.com/en-gb/bingwebmaster/), [Keyword research](https://www.bing.com/webmasters/help/keyword-research-628070b6), [Search performance](https://www.bing.com/webmasters/help/search-performance-c680da36) |

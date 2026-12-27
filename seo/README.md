@@ -1,9 +1,9 @@
 # SEO
 
-Tools for search: whether a search engine can reach, read and index the pages of a site, and which searches each page should aim at.
+Tools for search: whether a search engine can reach, read and index the pages of a site, which searches each page should aim at, and how the pages of a subject belong together.
 
-- **2 built**: the technical SEO audit and keyword research, below.
-- **Open**: the redirect chain audit, the internal linking plan, the llms.txt builder, the topic cluster map and the backlink gap report. They are in [ROADMAP.md](../ROADMAP.md).
+- **3 built**: the technical SEO audit, keyword research and the topic cluster map, below.
+- **Open**: the redirect chain audit, the internal linking plan, the llms.txt builder and the backlink gap report. They are in [ROADMAP.md](../ROADMAP.md).
 - Tools for the content of a site live in [content/](../content/).
 
 ## Start here
@@ -19,6 +19,10 @@ Tools for search: whether a search engine can reach, read and index the pages of
 | Find the searches where the site is close behind page one | [seo-keyword-research](workflows/seo-keyword-research/): its order starts with them |
 | See why two of your pages show for one search | [seo-keyword-research](workflows/seo-keyword-research/), "Two pages for one search" |
 | Use a Keyword Planner or Search Console export without a paid tool | [seo-keyword-research](workflows/seo-keyword-research/) |
+| Turn a keyword list into topics, with one page for each group of searches | [seo-topic-cluster-map](workflows/seo-topic-cluster-map/) |
+| Decide whether two searches need two pages or one | [seo-topic-cluster-map](workflows/seo-topic-cluster-map/): it compares the results pages you write down |
+| See which links are missing between a hub page and the pages of its topic | [seo-topic-cluster-map](workflows/seo-topic-cluster-map/), its `links-to-add.csv` |
+| Plan the structure of a site that does not exist yet | [seo-topic-cluster-map](workflows/seo-topic-cluster-map/), run without a site |
 | Get article ideas from the questions customers ask | [content-topic-research-plan](../content/workflows/content-topic-research-plan/), in the content pack |
 
 The audit and the content tools share one crawler. The [blog audit](../content/workflows/content-blog-audit/) asks which posts are worth keeping. This audit asks whether a search engine can get to the pages at all. On a site with blockers, run this one first.
@@ -57,6 +61,24 @@ Collects the searches around a subject, puts every free figure beside the name o
 - **Cost**: nothing, and no key. The optional Keyword Planner figures need a Google Ads account with billing details entered. Google's pages do not say that an ad has to run.
 - **What it will not do**: forecast traffic, look up positions by sending searches to Google, or show anything about a rival's site.
 
+### [seo-topic-cluster-map](workflows/seo-topic-cluster-map/)
+
+Groups a keyword list into clusters and topics, checks each cluster against the site, and ends in a map: one page per cluster, a hub page per topic, and the links between them.
+
+- **You give**: a keyword list. The run folder of `seo-keyword-research` is the best start. A list of searches, a Keyword Planner download or a Search Console export work too. Better with the site's address, the topics you care about and your brand names.
+- **You get**: `topic-cluster-map.md` with the report, `cluster-map.csv` with every page and the searches it should answer, `clusters.csv` and `topics.csv` with every decision, `links-to-add.csv`, one sheet per topic, and a diagram of the map as a Mermaid file.
+- **How it groups**: by the words of the searches. A longer form of a search joins it, so "standing desk converter for laptop" stands with "standing desk converter". A word such as "best" or "price" says what the searcher wants, not what the search is about, so "best standing desk converter" stands there too. A search with enough longer forms heads a cluster, and the clusters below one head make a topic.
+- **What words cannot tell**: whether two names mean one thing. "Converter" and "riser" may need one page, "oak desk" and "pine desk" two, and the words look alike in both cases. The tool lists the pairs worth a look: clusters for which Google shows the same page of yours, and small clusters below a covered one.
+- **Results pages, written down**: for those pairs, you or an agent with a search tool write down the first ten results of each search. Three or more shared addresses say one page, one or two say related, none says apart. The tool asks for 20 searches at most, not for hundreds. It never sends a search to Google itself.
+- **Coverage**: every cluster is covered, partly covered, a gap, or has a page that Google does not show, from your own Search Console figures and the pages of the site.
+- **A decision for every cluster**: new page, improve, keep, merge, later or skip, and for every topic whether it is core to the business and which page is its hub. The script refuses a plan with two clusters on one page, a hub that is no page of its topic, a page the site does not have, or a first priority that says nothing about its results page.
+- **Links**: for each topic it checks both directions between the hub page and every other page: in the text, only in the menu, nofollow, or missing. It also names a link with a text such as "read more" and a link that goes through a redirect.
+- **What Google says, and what the trade says**: Google's pages say that links help it find pages and judge what they are about, and that the links to a page inside a site hint at its importance. "Topic cluster", "pillar page" and "cannibalisation" are words of the trade. The tool uses them as a way of planning and says so.
+- **Works with the other tools**: it takes the run folder of keyword research, with its decisions, and the crawl of the technical SEO audit or the blog audit, so a site is not crawled twice.
+- **After the work**: run it again with the earlier folder and it shows, page by page, what moved and which links were added.
+- **Cost**: nothing. No key and no account.
+- **What it will not do**: fetch results pages, score difficulty, add up monthly search figures, or promise that a cluster will rank.
+
 ## What free data can and cannot do here
 
 | This tool has | This tool does not have |
@@ -69,16 +91,23 @@ Collects the searches around a subject, puts every free figure beside the name o
 | Google's own rounded monthly searches, when you download them from Keyword Planner | A search figure for every phrase without your own Google Ads account |
 | Your position, clicks and impressions for the searches your site appeared for | A position for a search your site never appeared for, and any figure for a rival |
 | Footing: for how many searches of a family the site already stands on page one | A difficulty score. It rests on link data nobody gives away |
+| Clusters by the words of the searches, and by the results pages you write down for the pairs where the answer is open | Google's first ten results for every search. No free, official source gives them in bulk to a new user |
+| The links between your own pages, from the crawl: in the text, in the menu only, nofollow or missing | Links from other sites |
 
 Paid site auditors add three things the audit cannot: a browser that runs JavaScript, crawls on a schedule from their own servers, and link data from other sites. The checks themselves need none of that. They read what any crawler reads.
 
 Paid keyword tools add two things keyword research cannot: a search figure for every phrase, estimated from their own data, and a difficulty score built on their own index of links. This tool gives Google's own figure where you can get it, and says plainly where it has none.
+
+Paid cluster tools add one thing the cluster map cannot: they buy Google's results for hundreds of searches and group by shared results from the start. The cluster map groups by words first, which costs nothing and can be checked by eye, and asks for results pages only where a decision hangs on them.
 
 ## Honest limits
 
 - **The speed step was not tried with a real key.** Its client was written from Google's documentation and is tested against canned answers. The tool says so where it matters. Everything else was run end to end on a test site with planted faults.
 - **Keyword research has not read a real Keyword Planner, Trends or Bing file.** Google and Microsoft do not document the layout of those downloads. The reader looks for the header row, finds the columns by their words and prints which it took. It is tested on invented files. If it misreads yours, open an issue with the header row of the file.
 - **Google's suggestion address is not documented.** It can stop answering at any time. Keyword research then goes on with the files it was given. In testing, the address was replaced by a stand-in and never called.
+- **The cluster map groups by words, so it cannot see that two names mean one thing.** It lists the pairs worth a look and waits for the results pages. A pair it does not list stays apart. Read the list of clusters once with that in mind.
+- **The cluster map has not crawled a real site or read a real export.** It was run end to end on an invented shop with planted clusters, links and results pages, and its answers were compared with a key made by hand. The readers for exports and the crawler are the same files as in the other tools.
+- **Topic clusters are a way of planning, not a rule of Google's.** Nothing on Google's pages says that grouping pages around a hub improves ranking. What they do say about links is listed in [SOURCES.md](../SOURCES.md).
 - **Rules of thumb are marked.** Thresholds such as 100 words for a thin page or three clicks for a deep page are habits of the trade. They are constants at the top of the script and can be changed.
 - **Documentation changes.** Each documented rule carries the day it was read. [SOURCES.md](../SOURCES.md) lists them. If a rule has changed, open an issue.
 
@@ -87,3 +116,5 @@ Paid keyword tools add two things keyword research cannot: a search figure for e
 [sitecrawl.py](workflows/seo-technical-audit/scripts/sitecrawl.py) is the same file as in the content tools. It is copied into each tool so that every folder installs on its own, and `./run_tests.sh` fails when the copies differ. It is written with Python's standard library, fetches one address at a time, waits between requests and obeys robots.txt.
 
 [gscexport.py](workflows/seo-keyword-research/scripts/gscexport.py) reads Search Console exports, and is shared in the same way. It finds columns by their words and never reads a missing number as zero.
+
+The topic cluster map carries both files, and follows the same rules for words, spellings, figures and demand as keyword research, so both tools say the same about one list.
