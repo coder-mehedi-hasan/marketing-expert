@@ -6,6 +6,7 @@ Workflows for auditing, planning and improving the written content on a website:
 - **Built next door**: the social content calendar. It works for every network, so it lives in [social/](../social/). It takes the run folders of the tools here and turns their pages into posts.
 - **Also next door**: the technical SEO audit, in [seo/](../seo/). It runs on the same crawler and asks whether a search engine can reach and index the pages at all. On a site with broken pages or a wrong `noindex`, run it before the tools here.
 - **And keyword research**, also in [seo/](../seo/). The topic research plan here finds questions to write about. Keyword research takes all searches around a subject, puts the free figures beside them and says which page should aim at which search.
+- **And the topic cluster map**, also in [seo/](../seo/). It groups a keyword list into topics with one page for each group of searches, says which pages to build, improve or merge, and lists the links missing between the pages of a topic.
 
 ## Start here
 
