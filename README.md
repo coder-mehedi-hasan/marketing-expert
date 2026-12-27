@@ -12,7 +12,7 @@ The aim is a free tool for every job that paid marketing workflow products do. [
 |---|---|---|
 | [Content](content/) | 5 workflows | The content list is built |
 | [Social](social/) | 1 workflow | [What comes next](ROADMAP.md#build-order) |
-| [SEO](seo/) | 3 workflows | [4 more SEO jobs](ROADMAP.md) |
+| [SEO](seo/) | 4 workflows | [3 more SEO jobs](ROADMAP.md) |
 | [YouTube](youtube/) | 5 workflows, 8 skills | [81 needs](youtube/NEEDS.md) |
 | [Facebook](facebook/) | Not started | [80 needs](facebook/NEEDS.md) |
 | Research, ads, outreach, conversion, Reddit, AI visibility | Not started | [19 workflow jobs](ROADMAP.md) |
@@ -48,8 +48,9 @@ It takes the run folders of the content tools and turns their pages into posts. 
 | [seo-technical-audit](seo/workflows/seo-technical-audit/) | Workflow | A crawl of your site and 94 technical checks, each marked as documented by Google or as a rule of thumb. Every finding gets a decision: fix, on purpose, ask or later. You get a short fix list in order, every address behind it, and after the fixes a comparison with the last audit |
 | [seo-keyword-research](seo/workflows/seo-keyword-research/) | Workflow | The searches around your subject, each with every free figure beside the name of its source: Google's own monthly figure when you download it from Keyword Planner, and your position, clicks and the page Google shows, from Search Console. Grouped into families, checked against your pages, and ending in a keyword map with one main keyword per page and a brief for each page worth the work. No invented volumes and no made-up difficulty score |
 | [seo-topic-cluster-map](seo/workflows/seo-topic-cluster-map/) | Workflow | A keyword list turned into topics, with one page for each group of searches. Shows which groups your site covers, which page Google shows for each, and which pairs may be one page under two names. For those you write down the results pages, and it compares them. Ends in a decision for every group (new page, improve, keep, merge, later or skip), a hub page for each topic, the links to add between the pages, and a diagram |
+| [seo-internal-linking-plan](seo/workflows/seo-internal-linking-plan/) | Workflow | The internal links your site should add, down to the sentence. Reads the whole site, counts the links to every page from the text and from menus, and names the pages that need links: pages nothing links to, pages that rank 4 to 20 with few links, pages many clicks from the start page, and pages linked only with words like "read more". For each one it finds the page, the sentence and the words to link. Ends in a link sheet an editor works down row by row, a list of existing links to fix, and after the work a check of which links were added. No made-up link score |
 
-All three run on the same crawler as the content tools. Details are in the [SEO catalog](seo/README.md).
+All four run on the same crawler as the content tools. Details are in the [SEO catalog](seo/README.md).
 
 ## The YouTube pack
 
@@ -115,11 +116,11 @@ Then ask in plain words, for example:
 | Python 3.8 or later, standard library only | The helper scripts. Nothing to install with pip. |
 | A free YouTube Data API key | The five YouTube workflows. [Setup takes five steps](youtube/workflows/youtube-topic-plan/references/api-key-setup.md). |
 | An export of your past posts | Optional for the social content calendar, to learn from your own results: [where each network keeps it](social/workflows/social-content-calendar/references/exports.md). |
-| A Search Console export | Optional for the blog audit, to add real clicks and positions: [how to export it](content/workflows/content-blog-audit/references/search-console-export.md). The refresh plan is built on it: [which exports it reads](content/workflows/content-refresh-plan/references/search-console-export.md). Keyword research reads the queries export to show where the site stands: [which exports help](seo/workflows/seo-keyword-research/references/sources.md). The topic cluster map reads the same exports. The exports for single pages matter most there, because they show when Google gives one page to two groups of searches: [how to make them](seo/workflows/seo-topic-cluster-map/references/sources.md). |
+| A Search Console export | Optional for the blog audit, to add real clicks and positions: [how to export it](content/workflows/content-blog-audit/references/search-console-export.md). The refresh plan is built on it: [which exports it reads](content/workflows/content-refresh-plan/references/search-console-export.md). Keyword research reads the queries export to show where the site stands: [which exports help](seo/workflows/seo-keyword-research/references/sources.md). The topic cluster map reads the same exports. The exports for single pages matter most there, because they show when Google gives one page to two groups of searches: [how to make them](seo/workflows/seo-topic-cluster-map/references/sources.md). The internal linking plan reads the Pages export to find pages that rank 4 to 20, the exports for single pages for the words people search with, and the two "top linked pages" tables of the Links report: [which files and how](seo/workflows/seo-internal-linking-plan/references/sources.md). |
 | A Keyword Planner download | Optional for keyword research, and its only source of Google's monthly search figures. Keyword Planner is a tool inside Google Ads, and Google asks for an account with billing details entered: [the round trip](seo/workflows/seo-keyword-research/references/sources.md). Without it the tool gives no search figure and invents none. |
 | A free PageSpeed Insights API key | Optional for the speed test of the technical SEO audit: [how to get one and where to put it](seo/workflows/seo-technical-audit/references/search-console-and-speed.md). The audit also takes the Search Console export of your pages, to order its fix list by clicks. |
 
-The five content workflows, the social content calendar, the three SEO workflows and the eight YouTube skills need no key and no account. Only the audit's optional speed test needs a key, and only the optional Keyword Planner figures need a Google Ads account. The caption audit and the sponsorship tracker also run from your own spreadsheet, with no key.
+The five content workflows, the social content calendar, the four SEO workflows and the eight YouTube skills need no key and no account. Only the audit's optional speed test needs a key, and only the optional Keyword Planner figures need a Google Ads account. The caption audit and the sponsorship tracker also run from your own spreadsheet, with no key.
 
 Keep your API key in the `YOUTUBE_API_KEY` environment variable, and a PageSpeed key in `PAGESPEED_API_KEY`. The scripts read it from there and never print or save it. Do not put a key in a file in this repository.
 
@@ -131,7 +132,7 @@ Every script has tests that run with no network and no API key:
 ./run_tests.sh
 ```
 
-The YouTube workflows are tested against a stand-in for the YouTube API that returns canned responses in the real API's shape. The site crawler is tested against a stand-in website. The PageSpeed client is tested against canned answers and has not been tried with a real key. Keyword research is tested against a stand-in for Google's suggestion address and against invented files in the shape of a Keyword Planner, Trends and Bing download. It has not read a real one of those three files yet. The topic cluster map is tested on an invented shop served from a local address, with planted groups, links and results pages. It has not crawled a real site or read a real export yet.
+The YouTube workflows are tested against a stand-in for the YouTube API that returns canned responses in the real API's shape. The site crawler is tested against a stand-in website. The PageSpeed client is tested against canned answers and has not been tried with a real key. Keyword research is tested against a stand-in for Google's suggestion address and against invented files in the shape of a Keyword Planner, Trends and Bing download. It has not read a real one of those three files yet. The topic cluster map is tested on an invented shop served from a local address, with planted groups, links and results pages. It has not crawled a real site or read a real export yet. The internal linking plan is tested the same way, on an invented shop with planted links, sentences and exports, and its answers were compared with a key made by hand. It has not crawled a real site or read a real export yet either.
 
 ## Principles
 

@@ -49,7 +49,7 @@ Checked on 2026-12-25. "Official" means the platform's own page was read. "Repor
 
 ### Google's documented rules that the tools rely on
 
-Read on Google's own pages on 2026-12-25, the rows from "Redirects" down on 2026-12-26, and the last three rows on 2026-12-27. The tools treat these as facts. Every other threshold in a tool is called a rule of thumb.
+Read on Google's own pages on 2026-12-25, the rows from "Redirects" down on 2026-12-26, and the last six rows on 2026-12-27. The tools treat these as facts. Every other threshold in a tool is called a rule of thumb.
 
 | Rule | Where it is documented |
 |---|---|
@@ -83,8 +83,13 @@ Read on Google's own pages on 2026-12-25, the rows from "Redirects" down on 2026
 | Links inside a site: Google uses links to find pages and as a signal of relevancy. Every page the owner cares about should have a link from at least one other page of the site. There is no ideal number of links. Anchor text should be descriptive and reasonably concise, generic text such as "click here" is a bad example, and stuffing it with keywords is against the spam policies | `developers.google.com/search/docs/crawling-indexing/links-crawlable` |
 | Site structure: Google works out how pages relate from the links between them, and can use the number of links to a page inside a site to infer its importance relative to the other pages. It generally does not read the structure of a site from its URLs. The page is written for shops, and its statements on links are general | `developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure` |
 | Organising a site: a logical organisation can help search engines and users understand how pages relate, and the guide says not to rush into reorganising a site. Grouping pages in directories is advised for sites of more than a few thousand URLs, as a help for crawling | `developers.google.com/search/docs/fundamentals/seo-starter-guide` |
+| Links report of Search Console: a sample of the links Google found, inside the site and from other sites, with at most 1,000 rows in a table. Pages are grouped by their canonical address, and the same link from one page to another counts once. It holds links found over time that may be gone, and does not say whether a link is marked nofollow. The names of the columns in its downloads are not documented | `support.google.com/webmasters/answer/9049606` |
+| Link analysis: Google names PageRank as one of its core ranking systems and says that how it works has evolved a lot since the original paper. So a score worked out from a crawl with the formula of that paper is not Google's PageRank | `developers.google.com/search/docs/appearance/ranking-systems-guide` |
+| nofollow: links marked `nofollow`, `sponsored` or `ugc` will generally not be followed. For links inside your own site the page points to a disallow rule in robots.txt instead | `developers.google.com/search/docs/crawling-indexing/qualify-outbound-links`, last updated 2025-12-10 |
 
 **Not documented by Google: topic clusters, pillar pages and keyword cannibalisation.** The four pages read for the topic cluster map on 2026-12-27 (links, the SEO Starter Guide, site structure for shops and breadcrumb markup) hold no rule that the pages on one subject should be grouped around a central page, no statement that linking related pages to each other improves ranking, no recommended number of internal links, and nothing on two pages of one site competing for one search. These are words and methods of the trade. The topic cluster map uses them as a way of planning and calls them rules of thumb. Its measure for "two searches, one page", three or more shared addresses among the first ten results, is a convention of the trade too.
+
+**Not documented by Google: where a link helps most.** The pages read for the internal linking plan on 2026-12-27 give no position range in which a link helps most, no number of clicks from the start page that is too many, no number of internal links a page should have, no statement that a link in the text counts more than one in a menu, and nothing on how often the same words may be used as link text. Position 4 to 20, three clicks and "fewer links than the median" are conventions of the trade. The internal linking plan uses them and marks each as a rule of thumb.
 
 ### Format rules the tools rely on
 

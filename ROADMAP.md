@@ -28,7 +28,7 @@ The list will grow past this one catalog. Any marketing job with a free data sou
 
 ## The 33 workflow jobs
 
-Ten built, 23 open. They are grouped by the data they need, because that decides how close a free version can get. The order to build them in is under [Build order](#build-order): content tools come first.
+Eleven built, 22 open. They are grouped by the data they need, because that decides how close a free version can get. The order to build them in is under [Build order](#build-order): content tools come first.
 
 ### 1. Site crawl
 
@@ -38,7 +38,7 @@ The shared crawler, [sitecrawl.py](content/workflows/content-blog-audit/scripts/
 |---|---|---|---|---|
 | Technical SEO audit | [seo-technical-audit](seo/workflows/seo-technical-audit/) | Built | Full | Crawls the site and runs 94 checks on access, links, indexing, sitemaps, page tags, language versions and speed. Each check says whether it rests on Google's documentation or on a rule of thumb. Every finding gets a decision, and the fix list is ordered by the user's own Search Console clicks when an export is given. A second audit shows what was fixed. It does not run JavaScript and crawls from one place. The optional speed test calls the PageSpeed Insights API with a free key; that client was written from the documentation and not yet tried with a key. |
 | Redirect chain audit | `seo-redirect-chain-audit` | Not built | Full | Follows each redirect hop by hop and reports chains, loops and mixed protocols. |
-| Internal linking plan | `seo-internal-linking-plan` | Not built | Full | Builds the link graph from a crawl: orphan pages, deep pages, anchor text. Which pages deserve more links comes from the user's Search Console export. |
+| Internal linking plan | [seo-internal-linking-plan](seo/workflows/seo-internal-linking-plan/) | Built | Full | Crawls the site and counts, for every page, the pages that link to it from their text and from the template. Names the pages that need links, each with what the reason rests on: no link at all and generic link words are documented by Google, position 4 to 20 with fewer links than the median and more than three clicks from the start page are rules of thumb. Addresses from the user's exports and lists are read too, because a crawl cannot find a page that nothing links to. For each page it finds sentences on other pages that hold the words people search with, from the user's Search Console exports, or the page's name. Every link gets a decision, and the script checks each sentence against the page. A second run shows which links were added. It works out no link score, sees no link that a script adds in the browser, and has rankings only from the user's own exports. |
 | llms.txt builder | `seo-llms-txt-builder` | Not built | Full | Reads the sitemap and page titles, drafts the file and checks its format. |
 | Landing page audit | `conversion-landing-page-audit` | Not built | Full | Reads the page: headline, offer, proof, form, calls to action, speed. Conversion rates come only from the user's own analytics. |
 | Site audit for AI answer engines | `ai-visibility-site-audit` | Not built | Full | Crawler access in robots.txt, structured data, passages that answer a question directly, facts stated plainly. Whether AI tools cite the site is a different job: see group 5. |
@@ -155,7 +155,7 @@ The reference library's 388 skills, by group, and where the same jobs will live 
 | Content | 29 | `content/` | 5 workflows (the blog audit, the content refresh plan, the topic research plan, the content gap analysis and the rival content tracker) |
 | Ads | 28 | `ads/` | 0 |
 | AI visibility | 27 | `ai-visibility/` | 0 |
-| SEO | 25 | `seo/` | 3 workflows (the technical SEO audit, keyword research and the topic cluster map) |
+| SEO | 25 | `seo/` | 4 workflows (the technical SEO audit, keyword research, the topic cluster map and the internal linking plan) |
 | Brand | 25 | `brand/` | 0 |
 | Email | 21 | `email/` | 0 |
 | Social | 19 | `facebook/`, `social/` | 1 workflow (the social content calendar, in `social/`). 80 Facebook needs mapped |
@@ -166,7 +166,7 @@ The reference library's 388 skills, by group, and where the same jobs will live 
 Content comes first. The content tools are the ones a marketer uses every week, so they are built before the technical ones.
 
 1. **Content tools.** In this order: blog audit (built), content refresh plan (built), topic research plan (built), content gap analysis (built), rival content tracker (built), social content calendar (built). All six are done. The blog audit brought two parts that the later tools reuse: the site crawler (`sitecrawl.py`) that reads the posts, and the reader for Search Console exports (`gscexport.py`).
-2. **Site crawl group.** The technical SEO audit (built), then the other five. They run on the same crawler, and free data matches paid data.
+2. **Site crawl group.** The technical SEO audit (built) and the internal linking plan (built), then the other four. They run on the same crawler, and free data matches paid data.
 3. **The rest of the own search data group.** Keyword research (built) and the topic cluster map (built). The group is done.
 4. **Public web research group.** Each tool stands alone, so several people can build at once.
 5. **Reddit group**, after checking Reddit's current access rules.
