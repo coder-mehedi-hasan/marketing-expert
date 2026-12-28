@@ -14,9 +14,10 @@ The aim is a free tool for every job that paid marketing workflow products do. [
 | [Social](social/) | 1 workflow | [What comes next](ROADMAP.md#build-order) |
 | [SEO](seo/) | 4 workflows | [3 more SEO jobs](ROADMAP.md) |
 | [Conversion](conversion/) | 1 workflow | [What comes next](ROADMAP.md#build-order) |
+| [AI visibility](ai-visibility/) | 1 workflow | [4 more jobs](ROADMAP.md#5-ai-answers) |
 | [YouTube](youtube/) | 5 workflows, 8 skills | [81 needs](youtube/NEEDS.md) |
 | [Facebook](facebook/) | Not started | [80 needs](facebook/NEEDS.md) |
-| Research, ads, outreach, Reddit, AI visibility | Not started | [18 workflow jobs](ROADMAP.md) |
+| Research, ads, outreach, Reddit | Not started | [13 workflow jobs](ROADMAP.md) |
 
 **Skill**: expert method for one job, such as writing titles or reading a retention curve. A folder with a `SKILL.md` and, where useful, reference notes and a helper script.
 
@@ -61,6 +62,14 @@ All four run on the same crawler as the content tools. Details are in the [SEO c
 
 It reads the pages you name and nothing else. Details are in the [conversion catalog](conversion/README.md).
 
+## The AI visibility pack
+
+| Name | Type | What you get |
+|---|---|---|
+| [ai-visibility-site-audit](ai-visibility/workflows/ai-visibility-site-audit/) | Workflow | Whether the AI answer engines may read your site, and whether they find on it what an answer needs. robots.txt is read for 24 crawler names of 11 operators, sorted by what each is for (search, a page a user asked for, training) and held against what you want. Then the tags that limit how a page may be used, the text that only a script adds, markup that says something else than the page, your own facts that stand nowhere, and passages that make no sense on their own. 39 checks, each marked with what it rests on: an operator's own page (27 of them), a fact read from the site, a rule of thumb, or a choice of this tool. You get the fixes in order, a sheet with one row for each crawler, a sheet of every page, and new wording for passages that failed. No score, no forecast, and no request under another crawler's name |
+
+It asks no AI tool anything. Whether they cite you is a different job, in [group 5 of the roadmap](ROADMAP.md#5-ai-answers). Details are in the [AI visibility catalog](ai-visibility/README.md).
+
 ## The YouTube pack
 
 | Name | Type | What you get |
@@ -92,7 +101,7 @@ git clone https://github.com/coder-mehedi-hasan/marketing-expert.git
 ```
 
 ```bash
-mkdir -p ~/.claude/skills && cp -R marketing-expert/content/workflows/* marketing-expert/social/workflows/* marketing-expert/seo/workflows/* marketing-expert/conversion/workflows/* marketing-expert/youtube/skills/* marketing-expert/youtube/workflows/* ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -R marketing-expert/content/workflows/* marketing-expert/social/workflows/* marketing-expert/seo/workflows/* marketing-expert/conversion/workflows/* marketing-expert/ai-visibility/workflows/* marketing-expert/youtube/skills/* marketing-expert/youtube/workflows/* ~/.claude/skills/
 ```
 
 For one project only, copy them into that project's `.claude/skills/` folder instead.
@@ -113,6 +122,7 @@ Then ask in plain words, for example:
 - "Do keyword research for standing desks and tell me which page should aim at which search"
 - "Group our keyword list into topics and tell me which pages to build, which to merge and which links are missing"
 - "Audit our pricing page and tell me what stops people from signing up"
+- "Can ChatGPT, Claude and Perplexity read our site? Check robots.txt and tell me what to fix"
 - "Find video topics for our podcast editing software"
 - "Audit these three YouTube channels against ours"
 - "Write titles for a video about fixing echo in podcast audio"
@@ -128,9 +138,10 @@ Then ask in plain words, for example:
 | An export of your past posts | Optional for the social content calendar, to learn from your own results: [where each network keeps it](social/workflows/social-content-calendar/references/exports.md). |
 | A Search Console export | Optional for the blog audit, to add real clicks and positions: [how to export it](content/workflows/content-blog-audit/references/search-console-export.md). The refresh plan is built on it: [which exports it reads](content/workflows/content-refresh-plan/references/search-console-export.md). Keyword research reads the queries export to show where the site stands: [which exports help](seo/workflows/seo-keyword-research/references/sources.md). The topic cluster map reads the same exports. The exports for single pages matter most there, because they show when Google gives one page to two groups of searches: [how to make them](seo/workflows/seo-topic-cluster-map/references/sources.md). The internal linking plan reads the Pages export to find pages that rank 4 to 20, the exports for single pages for the words people search with, and the two "top linked pages" tables of the Links report: [which files and how](seo/workflows/seo-internal-linking-plan/references/sources.md). |
 | A Keyword Planner download | Optional for keyword research, and its only source of Google's monthly search figures. Keyword Planner is a tool inside Google Ads, and Google asks for an account with billing details entered: [the round trip](seo/workflows/seo-keyword-research/references/sources.md). Without it the tool gives no search figure and invents none. |
+| A server access log | Optional for the site audit for AI answer engines. It is the only thing that shows what the AI crawlers really got from your server: [how to get one](ai-visibility/workflows/ai-visibility-site-audit/references/sources.md). The log stays on your computer, and the tool writes down counts for crawlers only. |
 | A free PageSpeed Insights API key | Optional for the speed test of the technical SEO audit and of the landing page audit: [how to get one and where to put it](seo/workflows/seo-technical-audit/references/search-console-and-speed.md). The technical audit also takes the Search Console export of your pages, to order its fix list by clicks. |
 
-The five content workflows, the social content calendar, the four SEO workflows, the landing page audit and the eight YouTube skills need no key and no account. Only the optional speed test of the two audits needs a key, and only the optional Keyword Planner figures need a Google Ads account. The caption audit and the sponsorship tracker also run from your own spreadsheet, with no key.
+The five content workflows, the social content calendar, the four SEO workflows, the landing page audit, the site audit for AI answer engines and the eight YouTube skills need no key and no account. Only the optional speed test of the two audits needs a key, and only the optional Keyword Planner figures need a Google Ads account. The caption audit and the sponsorship tracker also run from your own spreadsheet, with no key.
 
 Keep your API key in the `YOUTUBE_API_KEY` environment variable, and a PageSpeed key in `PAGESPEED_API_KEY`. The scripts read it from there and never print or save it. Do not put a key in a file in this repository.
 
@@ -142,7 +153,7 @@ Every script has tests that run with no network and no API key:
 ./run_tests.sh
 ```
 
-The YouTube workflows are tested against a stand-in for the YouTube API that returns canned responses in the real API's shape. The site crawler is tested against a stand-in website. The PageSpeed client is tested against canned answers and has not been tried with a real key. Keyword research is tested against a stand-in for Google's suggestion address and against invented files in the shape of a Keyword Planner, Trends and Bing download. It has not read a real one of those three files yet. The topic cluster map is tested on an invented shop served from a local address, with planted groups, links and results pages. It has not crawled a real site or read a real export yet. The internal linking plan is tested the same way, on an invented shop with planted links, sentences and exports, and its answers were compared with a key made by hand. It has not crawled a real site or read a real export yet either. The landing page audit is tested on five invented pages served from a local address, with planted faults and a key made by hand, and the script that looks at a page was run in a real browser on those pages. It has not read a real website yet.
+The YouTube workflows are tested against a stand-in for the YouTube API that returns canned responses in the real API's shape. The site crawler is tested against a stand-in website. The PageSpeed client is tested against canned answers and has not been tried with a real key. Keyword research is tested against a stand-in for Google's suggestion address and against invented files in the shape of a Keyword Planner, Trends and Bing download. It has not read a real one of those three files yet. The topic cluster map is tested on an invented shop served from a local address, with planted groups, links and results pages. It has not crawled a real site or read a real export yet. The internal linking plan is tested the same way, on an invented shop with planted links, sentences and exports, and its answers were compared with a key made by hand. It has not crawled a real site or read a real export yet either. The landing page audit is tested on five invented pages served from a local address, with planted faults and a key made by hand, and the script that looks at a page was run in a real browser on those pages. It has not read a real website yet. The site audit for AI answer engines is tested on an invented site of 16 pages served from a local address, with a planted robots.txt, planted tags and an invented server log, against a key made by hand, and its script for looking at a page was run in a real browser on that site. It has not read a real website or a real server log yet.
 
 ## Principles
 
@@ -158,7 +169,7 @@ Contributions are welcome, from marketers as well as developers. The full guide 
 
 1. Pick an unbuilt item from [ROADMAP.md](ROADMAP.md) or a `NEEDS.md` file, or propose one in an issue.
 2. Copy the layout of an existing skill: `SKILL.md`, then `references/` and `scripts/` if they are needed.
-3. Start the folder and the `name` with the area, such as `content-`, `seo-`, `social-`, `conversion-`, `youtube-` or `facebook-`.
+3. Start the folder and the `name` with the area, such as `content-`, `seo-`, `social-`, `conversion-`, `ai-visibility-`, `youtube-` or `facebook-`.
 4. Write the `description` to say what the skill does and when to use it. Agents choose a skill from that text alone.
 5. Give every script a test file that runs offline, and run `./run_tests.sh`.
 6. Use free data sources only, and keep keys out of the repository.

@@ -110,6 +110,27 @@ Read on the pages named on 2026-12-28. The landing page audit calls a check "doc
 
 **Not documented: how long, how many and where.** No official page read for the landing page audit gives a number of form fields, links, words or calls to action that is too many, a length for a headline, a place where a button must stand, or a figure for how much any change raises a conversion rate. The tool gives none of these as a rule. Where it uses a threshold of its own, such as the first 100 words as "the top" or 300 KB for a heavy picture, it calls it a rule of thumb. The handbook does not say where a "large" sample begins either: using the exact test when one of the four cells is below 5, and the 5% level, are conventions of textbooks. Two periods of one page are not two random samples, so the tool never calls a before-and-after comparison a test.
 
+### What the operators of AI crawlers document
+
+Read on the pages named on 2026-12-28. The site audit for AI answer engines calls a check "documented" only when it rests on one of these rows. Its register of 24 crawler names, with the page behind each row, is in the tool's [crawlers.md](ai-visibility/workflows/ai-visibility-site-audit/references/crawlers.md). These pages change often, so the tool says when its register is more than 180 days old.
+
+| Rule | Where it is documented |
+|---|---|
+| OpenAI uses a different crawler for each job: `OAI-SearchBot` for ChatGPT's search, `GPTBot` for content that may be used in training, `ChatGPT-User` for a page a user asks for. Each can be allowed or disallowed on its own. A change of robots.txt takes about 24 hours for search. The rules of robots.txt may not apply to `ChatGPT-User`, because a user started the fetch | OpenAI, "Overview of OpenAI Crawlers" |
+| Anthropic: `ClaudeBot` collects content that could go into training, `Claude-SearchBot` crawls for search answers, `Claude-User` fetches when a user asks. All three honour robots.txt. An opt-out has to be made on every subdomain | Anthropic's help article 8896518 |
+| Perplexity: `PerplexityBot` shows and links sites in its results and is not used for foundation models. `Perplexity-User` fetches for a user and generally ignores robots.txt | Perplexity's page on its crawlers |
+| Google: to be a supporting link in AI Overviews or AI Mode a page must be indexed and eligible for a snippet, and that guarantees nothing. No llms.txt and no special markup is needed. `nosnippet`, `max-snippet` and `data-nosnippet` also limit what these features may use. An owner can exclude a property under Settings, Search generative AI, in Search Console. `Google-Extended` covers training and grounding outside Search, and does not affect Search | Google Search Central: the guide to generative AI features, the page on generative AI controls and the robots meta tag page; Search Console help, answer 16908024 |
+| Bing: Copilot rests on the same crawl and index as Bing search. Titles and descriptions that are missing, duplicate or very short may reduce eligibility for citations. Content is more likely to be chosen when it stands on its own, with explicit facts. Structured data must reflect the visible content and guarantees nothing. `noindex`, `nosnippet`, `noarchive` and `nocache` each limit Copilot in a stated way | Bing Webmaster Guidelines, and Bing's help pages on robots meta tags |
+| Microsoft's new values `ai-training` and `ai-grounding`, set on a page for `Bingbot`, count from 2027-02-01. After 2027-03-01 `noarchive` and `nocache` are no longer read as a wish about training or grounding, and sooner on a site where Microsoft finds the new values | Bing's blog post "Your content, your choice" of 2026-10-30, and its FAQ |
+| The shared training signal is an ordinary robots.txt group for the name `__usage_ai-training`. A `*` group never counts as that group. It is an individual Internet-Draft with no formal standing. Anthropic has begun to read it, Microsoft will from 2027-02-01, and Google plans to in 2027 | `draft-kelley-aipref-training-preference-signal-01`, and the three operators' own pages |
+| Apple, Amazon, Meta, Mistral, DuckDuckGo and Common Crawl each name their crawlers and say what each is for. Apple's `Applebot` follows the rules for Googlebot when robots.txt names Googlebot and not Applebot | Each operator's own page, listed in the tool's crawlers.md |
+| robots.txt: a crawler follows the group that names it, and the `*` group only when none does. The most specific rule wins. When the file answers with a server error or not at all, a crawler must assume that everything is disallowed. When it answers with a 4xx status, everything may be fetched. The rules are not a form of access control | RFC 9309 |
+| llms.txt is a proposal. Its only required part is a first heading with the name of the site | `llmstxt.org` |
+| `Content-Signal` and `Content-Usage` lines in robots.txt are proposals. No operator was found that says it honours them | `contentsignals.org`, and the drafts of the IETF's AI Preferences working group |
+| The Combined Log Format, which nginx writes by default under the name `combined` | Apache's documentation on log files, and nginx's log module |
+
+**Not documented: what gets a page cited.** No operator page read for this tool gives a length for an answer, or says that question headings, FAQ sections, lists or tables raise the chance of a citation. None says that it reads the llms.txt of other sites. Only Google, Bing and Apple say that their crawler can render a page that a script builds. No way was found to read Google's Search generative AI control from outside the owner's account. No operator page could be read for Bytespider, so the tool leaves that name out. The tool gives none of these as a rule, and where it uses a threshold of its own it says so.
+
 ### Format rules the tools rely on
 
 Read on the pages named on 2026-12-26. They are rules of the formats themselves, not of a search engine. Two were read from a summary of the page and not word for word: the 304 answer and the feed link.
@@ -181,6 +202,8 @@ Read on each network's own page on 2026-12-26. The [social content calendar](soc
 
 No free API returns what the public versions of ChatGPT, Gemini or Perplexity answer. A tool can only read answers the user collected by hand, or the answer of the one model the agent itself runs on. Both are small samples, and the tools say so.
 
+Whether the crawlers of these tools may read a site is a different question, and it can be answered for free from the site itself: see [What the operators of AI crawlers document](#what-the-operators-of-ai-crawlers-document).
+
 ## Reading list
 
 Books and sites whose ideas the tools use or will use. This is a list to learn from, under the rules at the top of this file.
@@ -213,6 +236,12 @@ Books and sites whose ideas the tools use or will use. This is a list to learn f
 | Forms | web.dev: [Learn Forms](https://web.dev/learn/forms/form-fields) and [sign-up form best practices](https://web.dev/articles/sign-up-form-best-practices) |
 | Accessibility | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) |
 | Statistics for a rate | [NIST/SEMATECH e-Handbook of Statistical Methods](https://www.itl.nist.gov/div898/handbook/), sections 7.2.4.1 and 7.3.3 |
+| AI crawlers, by operator | [OpenAI](https://developers.openai.com/api/docs/bots), [Anthropic](https://support.claude.com/en/articles/8896518), [Perplexity](https://docs.perplexity.ai/guides/bots), [Apple](https://support.apple.com/en-us/119829), [Amazon](https://developer.amazon.com/amazonbot), [Meta](https://developers.facebook.com/docs/sharing/webmasters/web-crawlers), [Mistral](https://docs.mistral.ai/robots), [Common Crawl](https://commoncrawl.org/ccbot), and DuckDuckGo's help page on DuckAssistBot |
+| Google's AI features in Search | [The guide to generative AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), [generative AI controls](https://developers.google.com/search/docs/fundamentals/gen-ai-controls), and Search Console help, answer [16908024](https://support.google.com/webmasters/answer/16908024) |
+| Bing and Copilot | [Bing Webmaster Guidelines](https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a), and the FAQ on [the new AI preferences](https://www.bing.com/webmasters/help/new-ai-preferences-2t1cc16d) |
+| robots.txt | [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309) |
+| Proposals for AI preferences | [llmstxt.org](https://llmstxt.org/), [contentsignals.org](https://contentsignals.org/), and the IETF drafts `draft-kelley-aipref-training-preference-signal`, `draft-ietf-aipref-attach` and `draft-ietf-aipref-vocab` |
+| Server logs | Apache on [log files](https://httpd.apache.org/docs/current/logs.html), and nginx's [log module](https://nginx.org/en/docs/http/ngx_http_log_module.html) |
 
 ### Books
 
