@@ -12,7 +12,8 @@ field that is missing in an answer is recorded as None, and nothing is guessed.
 The key is only ever placed in the request address. It is never printed, logged or
 returned: every text that leaves this module goes through `redact`.
 
-A module of tech_audit.py, not a tool of its own. Standard library only. Python 3.8+.
+A shared module, not a tool of its own: the tools that test speed call it, and every
+copy of this file must stay identical. Standard library only. Python 3.8+.
 """
 from __future__ import annotations
 

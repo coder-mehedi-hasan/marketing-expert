@@ -13,9 +13,10 @@ The aim is a free tool for every job that paid marketing workflow products do. [
 | [Content](content/) | 5 workflows | The content list is built |
 | [Social](social/) | 1 workflow | [What comes next](ROADMAP.md#build-order) |
 | [SEO](seo/) | 4 workflows | [3 more SEO jobs](ROADMAP.md) |
+| [Conversion](conversion/) | 1 workflow | [What comes next](ROADMAP.md#build-order) |
 | [YouTube](youtube/) | 5 workflows, 8 skills | [81 needs](youtube/NEEDS.md) |
 | [Facebook](facebook/) | Not started | [80 needs](facebook/NEEDS.md) |
-| Research, ads, outreach, conversion, Reddit, AI visibility | Not started | [19 workflow jobs](ROADMAP.md) |
+| Research, ads, outreach, Reddit, AI visibility | Not started | [18 workflow jobs](ROADMAP.md) |
 
 **Skill**: expert method for one job, such as writing titles or reading a retention curve. A folder with a `SKILL.md` and, where useful, reference notes and a helper script.
 
@@ -52,6 +53,14 @@ It takes the run folders of the content tools and turns their pages into posts. 
 
 All four run on the same crawler as the content tools. Details are in the [SEO catalog](seo/README.md).
 
+## The conversion pack
+
+| Name | Type | What you get |
+|---|---|---|
+| [conversion-landing-page-audit](conversion/workflows/conversion-landing-page-audit/) | Workflow | One to five pages read closely, for the visitor: what the first screen says, every call to action and whether it works, the proof, every form field, the match with the ad or email that sent the visitor, and the speed. 53 checks, each marked as documented, as a fact read from the page, or as a rule of thumb. You get the fixes in order, a sheet with every check, three rewrites for each headline or button whose wording failed, and an honest reading of your own conversion counts. No score and no forecast |
+
+It reads the pages you name and nothing else. Details are in the [conversion catalog](conversion/README.md).
+
 ## The YouTube pack
 
 | Name | Type | What you get |
@@ -83,7 +92,7 @@ git clone https://github.com/coder-mehedi-hasan/marketing-expert.git
 ```
 
 ```bash
-mkdir -p ~/.claude/skills && cp -R marketing-expert/content/workflows/* marketing-expert/social/workflows/* marketing-expert/seo/workflows/* marketing-expert/youtube/skills/* marketing-expert/youtube/workflows/* ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -R marketing-expert/content/workflows/* marketing-expert/social/workflows/* marketing-expert/seo/workflows/* marketing-expert/conversion/workflows/* marketing-expert/youtube/skills/* marketing-expert/youtube/workflows/* ~/.claude/skills/
 ```
 
 For one project only, copy them into that project's `.claude/skills/` folder instead.
@@ -103,6 +112,7 @@ Then ask in plain words, for example:
 - "Run a technical SEO audit of our site and tell me what to fix first"
 - "Do keyword research for standing desks and tell me which page should aim at which search"
 - "Group our keyword list into topics and tell me which pages to build, which to merge and which links are missing"
+- "Audit our pricing page and tell me what stops people from signing up"
 - "Find video topics for our podcast editing software"
 - "Audit these three YouTube channels against ours"
 - "Write titles for a video about fixing echo in podcast audio"
@@ -118,9 +128,9 @@ Then ask in plain words, for example:
 | An export of your past posts | Optional for the social content calendar, to learn from your own results: [where each network keeps it](social/workflows/social-content-calendar/references/exports.md). |
 | A Search Console export | Optional for the blog audit, to add real clicks and positions: [how to export it](content/workflows/content-blog-audit/references/search-console-export.md). The refresh plan is built on it: [which exports it reads](content/workflows/content-refresh-plan/references/search-console-export.md). Keyword research reads the queries export to show where the site stands: [which exports help](seo/workflows/seo-keyword-research/references/sources.md). The topic cluster map reads the same exports. The exports for single pages matter most there, because they show when Google gives one page to two groups of searches: [how to make them](seo/workflows/seo-topic-cluster-map/references/sources.md). The internal linking plan reads the Pages export to find pages that rank 4 to 20, the exports for single pages for the words people search with, and the two "top linked pages" tables of the Links report: [which files and how](seo/workflows/seo-internal-linking-plan/references/sources.md). |
 | A Keyword Planner download | Optional for keyword research, and its only source of Google's monthly search figures. Keyword Planner is a tool inside Google Ads, and Google asks for an account with billing details entered: [the round trip](seo/workflows/seo-keyword-research/references/sources.md). Without it the tool gives no search figure and invents none. |
-| A free PageSpeed Insights API key | Optional for the speed test of the technical SEO audit: [how to get one and where to put it](seo/workflows/seo-technical-audit/references/search-console-and-speed.md). The audit also takes the Search Console export of your pages, to order its fix list by clicks. |
+| A free PageSpeed Insights API key | Optional for the speed test of the technical SEO audit and of the landing page audit: [how to get one and where to put it](seo/workflows/seo-technical-audit/references/search-console-and-speed.md). The technical audit also takes the Search Console export of your pages, to order its fix list by clicks. |
 
-The five content workflows, the social content calendar, the four SEO workflows and the eight YouTube skills need no key and no account. Only the audit's optional speed test needs a key, and only the optional Keyword Planner figures need a Google Ads account. The caption audit and the sponsorship tracker also run from your own spreadsheet, with no key.
+The five content workflows, the social content calendar, the four SEO workflows, the landing page audit and the eight YouTube skills need no key and no account. Only the optional speed test of the two audits needs a key, and only the optional Keyword Planner figures need a Google Ads account. The caption audit and the sponsorship tracker also run from your own spreadsheet, with no key.
 
 Keep your API key in the `YOUTUBE_API_KEY` environment variable, and a PageSpeed key in `PAGESPEED_API_KEY`. The scripts read it from there and never print or save it. Do not put a key in a file in this repository.
 
@@ -132,7 +142,7 @@ Every script has tests that run with no network and no API key:
 ./run_tests.sh
 ```
 
-The YouTube workflows are tested against a stand-in for the YouTube API that returns canned responses in the real API's shape. The site crawler is tested against a stand-in website. The PageSpeed client is tested against canned answers and has not been tried with a real key. Keyword research is tested against a stand-in for Google's suggestion address and against invented files in the shape of a Keyword Planner, Trends and Bing download. It has not read a real one of those three files yet. The topic cluster map is tested on an invented shop served from a local address, with planted groups, links and results pages. It has not crawled a real site or read a real export yet. The internal linking plan is tested the same way, on an invented shop with planted links, sentences and exports, and its answers were compared with a key made by hand. It has not crawled a real site or read a real export yet either.
+The YouTube workflows are tested against a stand-in for the YouTube API that returns canned responses in the real API's shape. The site crawler is tested against a stand-in website. The PageSpeed client is tested against canned answers and has not been tried with a real key. Keyword research is tested against a stand-in for Google's suggestion address and against invented files in the shape of a Keyword Planner, Trends and Bing download. It has not read a real one of those three files yet. The topic cluster map is tested on an invented shop served from a local address, with planted groups, links and results pages. It has not crawled a real site or read a real export yet. The internal linking plan is tested the same way, on an invented shop with planted links, sentences and exports, and its answers were compared with a key made by hand. It has not crawled a real site or read a real export yet either. The landing page audit is tested on five invented pages served from a local address, with planted faults and a key made by hand, and the script that looks at a page was run in a real browser on those pages. It has not read a real website yet.
 
 ## Principles
 
@@ -148,7 +158,7 @@ Contributions are welcome, from marketers as well as developers. The full guide 
 
 1. Pick an unbuilt item from [ROADMAP.md](ROADMAP.md) or a `NEEDS.md` file, or propose one in an issue.
 2. Copy the layout of an existing skill: `SKILL.md`, then `references/` and `scripts/` if they are needed.
-3. Start the folder and the `name` with the area, such as `content-`, `seo-`, `social-`, `youtube-` or `facebook-`.
+3. Start the folder and the `name` with the area, such as `content-`, `seo-`, `social-`, `conversion-`, `youtube-` or `facebook-`.
 4. Write the `description` to say what the skill does and when to use it. Agents choose a skill from that text alone.
 5. Give every script a test file that runs offline, and run `./run_tests.sh`.
 6. Use free data sources only, and keep keys out of the repository.

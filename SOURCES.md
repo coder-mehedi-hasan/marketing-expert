@@ -91,6 +91,25 @@ Read on Google's own pages on 2026-12-25, the rows from "Redirects" down on 2026
 
 **Not documented by Google: where a link helps most.** The pages read for the internal linking plan on 2026-12-27 give no position range in which a link helps most, no number of clicks from the start page that is too many, no number of internal links a page should have, no statement that a link in the text counts more than one in a menu, and nothing on how often the same words may be used as link text. Position 4 to 20, three clicks and "fewer links than the median" are conventions of the trade. The internal linking plan uses them and marks each as a rule of thumb.
 
+### Rules for landing pages, forms and rates that the conversion tools rely on
+
+Read on the pages named on 2026-12-28. The landing page audit calls a check "documented" only when it rests on one of these rows. A check that rests on something read or tried on the page itself, such as a button whose address answers with an error, is called a fact. Everything else is a rule of thumb.
+
+| Rule | Where it is documented |
+|---|---|
+| A landing page should closely match the ad and the keywords, and mirror the ad's call to action. Google's example: an ad that promises shoes at 20% off leads to a page where those shoes cost that. Important information goes towards the top, the wanted action is quick and easy, and the page is not cluttered with pop-ups. The page gives no number for any of this | Google Ads Help, "Optimize your ads and landing pages" (answer 6238826) |
+| Quality Score is a diagnostic figure from 1 to 10 for a keyword, with landing page experience as one of three parts, each shown as above average, average or below average. Google says it is not an input in the ad auction. Only the advertiser sees it | Google Ads Help, "About Quality Score" (answer 6167118) |
+| An ad's destination is disapproved when it returns an error to AdsBot, cannot be crawled by AdsBot, or redirects from the final address to another domain. Links that start a download or lead to an email address are named under destination experience | Google Ads policy, "Destination requirements" (answer 6368661) |
+| `AdsBot-Google` and `AdsBot-Google-Mobile` ignore the `*` group of robots.txt. Only a group that names the token applies to them | "Google's special-case crawlers", Google's crawling documentation |
+| Do not obscure the whole page with an interstitial: use a banner that takes a small part of the screen. Interstitials that the law requires are exempt | "Avoid intrusive interstitials and dialogs", Google Search Central |
+| Never lazy-load the largest picture of the first screen. Give pictures and video a `width` and a `height`, or reserve the space with `aspect-ratio`. Several redirects are a common cause of a slow first byte | `web.dev/articles/optimize-lcp`, `web.dev/articles/optimize-cls` |
+| Lighthouse flags as render-blocking a `script` in the `head` with neither `defer` nor `async` | "Eliminate render-blocking resources", Chrome for Developers |
+| Forms: describe every control with a `label`; use the fitting `type`, such as `email` or `tel`; use `autocomplete` values wherever possible; do not ask for the same contact detail twice; avoid vague wording on the sign-up button | `web.dev/learn/forms/form-fields`, `web.dev/articles/sign-up-form-best-practices` |
+| WCAG 2.2: labels or instructions where input is required (3.3.2, Level A); the purpose of a link can be told from its text or context (2.4.4, Level A); the purpose of a field for personal data can be read by a program (1.3.5, Level AA); a target for a pointer is at least 24 by 24 CSS pixels, with exceptions (2.5.8, Level AA) | `w3.org/TR/WCAG22`. WCAG is a standard of the W3C. Whether a law makes it binding depends on the country, so the tool says "WCAG 2.2 asks for" |
+| A rate from a count: the Wilson interval gives the range that fits it. Two rates: a pooled test of two proportions for large samples, Fisher's exact test for small ones | NIST/SEMATECH e-Handbook of Statistical Methods, sections 7.2.4.1 and 7.3.3. The tool's code is tested against the handbook's worked examples |
+
+**Not documented: how long, how many and where.** No official page read for the landing page audit gives a number of form fields, links, words or calls to action that is too many, a length for a headline, a place where a button must stand, or a figure for how much any change raises a conversion rate. The tool gives none of these as a rule. Where it uses a threshold of its own, such as the first 100 words as "the top" or 300 KB for a heavy picture, it calls it a rule of thumb. The handbook does not say where a "large" sample begins either: using the exact test when one of the four cells is below 5, and the 5% level, are conventions of textbooks. Two periods of one page are not two random samples, so the tool never calls a before-and-after comparison a test.
+
 ### Format rules the tools rely on
 
 Read on the pages named on 2026-12-26. They are rules of the formats themselves, not of a search engine. Two were read from a summary of the page and not word for word: the 304 answer and the feed link.
@@ -188,6 +207,12 @@ Books and sites whose ideas the tools use or will use. This is a list to learn f
 | Calendar files | [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545) |
 | How Google crawls | [Google's crawling documentation](https://developers.google.com/crawling/docs/crawl-budget): crawl budget, status codes, robots.txt |
 | Language and region codes | [IANA Language Subtag Registry](https://www.iana.org/assignments/language-subtag-registry) |
+| Landing pages for ads | Google Ads help, answers [6238826](https://support.google.com/google-ads/answer/6238826) and [6167118](https://support.google.com/google-ads/answer/6167118), the ads policy on [destination requirements](https://support.google.com/adspolicy/answer/6368661), and [Google's special-case crawlers](https://developers.google.com/crawling/docs/crawlers-fetchers/google-special-case-crawlers) |
+| Pop-ups | [Avoid intrusive interstitials and dialogs](https://developers.google.com/search/docs/appearance/avoid-intrusive-interstitials) |
+| What the HTML shows about speed | web.dev on [the largest picture](https://web.dev/articles/optimize-lcp) and on [layout shift](https://web.dev/articles/optimize-cls), and Lighthouse on [render-blocking resources](https://developer.chrome.com/docs/lighthouse/performance/render-blocking-resources) |
+| Forms | web.dev: [Learn Forms](https://web.dev/learn/forms/form-fields) and [sign-up form best practices](https://web.dev/articles/sign-up-form-best-practices) |
+| Accessibility | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) |
+| Statistics for a rate | [NIST/SEMATECH e-Handbook of Statistical Methods](https://www.itl.nist.gov/div898/handbook/), sections 7.2.4.1 and 7.3.3 |
 
 ### Books
 

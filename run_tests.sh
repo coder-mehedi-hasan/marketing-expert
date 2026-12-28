@@ -27,7 +27,8 @@ done < <(find . -type f -name 'test_*.py' -not -path '*/__pycache__/*' -exec dir
 #   ytapi.py      the YouTube Data API client
 #   sitecrawl.py  the site crawler
 #   gscexport.py  the reader for Search Console and analytics exports
-for shared in ytapi.py sitecrawl.py test_sitecrawl.py gscexport.py test_gscexport.py; do
+#   pagespeed.py  the client for the PageSpeed Insights API
+for shared in ytapi.py sitecrawl.py test_sitecrawl.py gscexport.py test_gscexport.py pagespeed.py test_pagespeed.py; do
   first=""
   while IFS= read -r copy; do
     if [ -z "$first" ]; then
