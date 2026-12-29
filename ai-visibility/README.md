@@ -15,6 +15,7 @@ Tools for one question: can the AI answer engines read your site, and do they fi
 | Know what the AI crawlers really got from your server | [ai-visibility-site-audit](workflows/ai-visibility-site-audit/), with `--log` and your server's access log |
 | Find out why AI tools get facts about your company wrong | [ai-visibility-site-audit](workflows/ai-visibility-site-audit/), with `--facts` |
 | See what changed since the last audit | [ai-visibility-site-audit](workflows/ai-visibility-site-audit/), with `--previous` |
+| Write an `llms.txt`, or check the one you have | [seo-llms-txt-builder](../seo/workflows/seo-llms-txt-builder/), in the SEO pack. It says first what the file can and cannot do |
 | Check a whole site for search engines | [seo-technical-audit](../seo/workflows/seo-technical-audit/) |
 | Know whether ChatGPT or Perplexity cites you today | Not built yet. No tool here asks an AI tool anything |
 

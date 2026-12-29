@@ -1,9 +1,9 @@
 # SEO
 
-Tools for search: whether a search engine can reach, read and index the pages of a site, which searches each page should aim at, how the pages of a subject belong together, which links between the pages are missing, and where the redirects of a site lead.
+Tools for search: whether a search engine can reach, read and index the pages of a site, which searches each page should aim at, how the pages of a subject belong together, which links between the pages are missing, where the redirects of a site lead, and what an `llms.txt` for the site should hold.
 
-- **5 built**: the technical SEO audit, keyword research, the topic cluster map, the internal linking plan and the redirect chain audit, below.
-- **Open**: the llms.txt builder and the backlink gap report. They are in [ROADMAP.md](../ROADMAP.md).
+- **6 built**: the technical SEO audit, keyword research, the topic cluster map, the internal linking plan, the redirect chain audit and the llms.txt builder, below.
+- **Open**: the backlink gap report. It is in [ROADMAP.md](../ROADMAP.md).
 - Tools for the content of a site live in [content/](../content/).
 
 ## Start here
@@ -32,6 +32,11 @@ Tools for search: whether a search engine can reach, read and index the pages of
 | Check a migration map against what the server really does | [seo-redirect-chain-audit](workflows/seo-redirect-chain-audit/), with `--map` |
 | Find out whether a redirect drops the `gclid` or the UTM parameters of a campaign link | [seo-redirect-chain-audit](workflows/seo-redirect-chain-audit/), with `--landing` |
 | Look at one address, hop by hop | [seo-redirect-chain-audit](workflows/seo-redirect-chain-audit/), its `trace` step |
+| Write an `llms.txt` for a site, with one checked line for each page | [seo-llms-txt-builder](workflows/seo-llms-txt-builder/) |
+| Check an `llms.txt` that a plugin or a platform made | [seo-llms-txt-builder](workflows/seo-llms-txt-builder/), its `check` step |
+| Decide whether a site needs an `llms.txt` at all | [seo-llms-txt-builder](workflows/seo-llms-txt-builder/): it says first what the file can and cannot do |
+| Keep an `llms.txt` current after the site changed | [seo-llms-txt-builder](workflows/seo-llms-txt-builder/), with `--previous` |
+| Know which AI crawlers may read the site | [ai-visibility-site-audit](../ai-visibility/workflows/ai-visibility-site-audit/), in the AI visibility pack |
 | Get article ideas from the questions customers ask | [content-topic-research-plan](../content/workflows/content-topic-research-plan/), in the content pack |
 
 The audit and the content tools share one crawler. The [blog audit](../content/workflows/content-blog-audit/) asks which posts are worth keeping. This audit asks whether a search engine can get to the pages at all. On a site with blockers, run this one first.
@@ -125,6 +130,24 @@ Follows every redirect of a site hop by hop, says which are broken, long or weak
 - **Cost**: nothing. No key and no account.
 - **What it will not do**: change the server, write server configuration, give a figure for ranking lost in a redirect (no official page read for it gives one), or ask for a page under the name of a search engine's crawler.
 
+### [seo-llms-txt-builder](workflows/seo-llms-txt-builder/)
+
+Builds an `llms.txt` for a site: a short Markdown file that says what the site is and lists its most useful pages, each with one plain line. It also checks a file that exists.
+
+- **You give**: the address of a site you own or may work on, or of one part of it, such as the documentation. Better with the pages that have to be in, the paths to leave out, the Pages export of Search Console, a sentence or two on what people get wrong about the business, and five questions customers ask.
+- **You get**: `llms.txt`, `llms-full.txt` if you want it, `llms-txt-report.md`, `page-choices.csv` with every page and why it is listed or left out, `changes.csv` with what the new file changes against the one that is live, and `04_build.md` with the cautions to read before the upload and the steps to put the file live.
+- **What it says first**: llms.txt is a proposal. Google's guide says that Search does not use it. No page of an AI operator that was read says that its assistant reads the file of other sites, and in one vendor's study most files got no request in a month. The proposal itself says that the file is used most for software documentation. The tool tells the owner this before it runs, and promises no citation and no ranking.
+- **Which pages**: it crawls the site and leaves out what does not belong in such a file: sign-in and search pages, job posts, listings, pages in another language, thin pages, duplicates, pages marked `noindex`, and everything you name. The rest get points from the site's own links, the sitemap, the current file and, with your export, search clicks. Up to 60 pages go into sections and 20 more into a last section. The points order the pages and do not rate them, and the reasons of each page stand in words beside it.
+- **You decide, the script checks**: the agent renames and merges sections, drops pages and brings pages back, each with a reason. The script refuses a plan that drops a page of the sections without a reason, and one that lists a page which answers an error.
+- **One line for each page, from the page**: the `read` step gives the agent the text of each page, so the line says what the page holds and not what its description tag claims. The last step refuses a line that is empty, too long, only repeats the title, or holds a figure the page does not hold. It warns when a line shares few words with its page.
+- **A test before the upload**: at least five questions are written down before any line is. Then, with only the names and lines in view, the agent names the link it would follow for each. A question with no link means that a page is missing or a line is unclear. The proposal advises a test of this kind.
+- **Markdown copies**: when pages offer their text as Markdown, named by a link tag or at the addresses that follow from the proposal, the file links the copies. The tool asks for each copy once, and says how many pages it tried.
+- **A file that exists, checked**: 39 findings on how the file is served (8), its format (21) and its links (10). Among them: a web page where the file should be, a section with no links, entries that the proposal's own parser drops, dead links, links to pages that robots.txt closes, and a file that reads like a sitemap. Each says what it rests on: the proposal, a fact read from the site, or this tool's choice. The `check` step works by itself on any file, also on a draft that is not live.
+- **What robots.txt says**: when robots.txt closes listed pages to a crawler by name, such as `GPTBot`, the report gives the name and the count, and asks the owner whether the rule is meant. The tool changes nothing and gives no advice on the rule.
+- **A later run**: run it again with the first folder when products, prices or the menu change. Lines of pages that did not change are carried over, a page whose text changed has to be read again, and pages that are gone or new are named.
+- **Cost**: nothing. No key and no account.
+- **What it will not do**: upload the file, promise that any assistant reads it, write a line without the text of the page, list a page behind a login, or ask for a page under the name of another crawler.
+
 ## What free data can and cannot do here
 
 | This tool has | This tool does not have |
@@ -143,6 +166,8 @@ Follows every redirect of a site hop by hop, says which are broken, long or weak
 | For every page, the pages that link to it and its clicks from the start page | A link score. Google's own has changed since the paper that describes it, and a home-made one would only look like it |
 | Every redirect that the sitemaps, the internal links and your own lists lead to, followed hop by hop | Old addresses that only other sites link to, unless your Search Console export names them |
 | What one client gets, from your machine, with no cookies | A redirect that depends on the device, the country, a login or a script, unless someone opens the page in a browser |
+| The pages of a site, their text and how they link to each other, for an `llms.txt` | Which pages people ask AI tools about. The order rests on the site's links and your own clicks |
+| Whether an `llms.txt` is served and formed as the proposal describes | Whether any assistant reads it. No operator page that was read says that its assistant does |
 
 Paid site auditors add three things the audit cannot: a browser that runs JavaScript, crawls on a schedule from their own servers, and link data from other sites. The checks themselves need none of that. They read what any crawler reads.
 
@@ -153,6 +178,8 @@ Paid cluster tools add one thing the cluster map cannot: they buy Google's resul
 Paid linking tools add two things the linking plan cannot: positions for every page from their own data, where this tool has only your exports, and a browser that sees the links a script adds. Finding the sentence needs neither.
 
 Paid redirect audits add one thing the redirect chain audit cannot: old addresses that other sites still link to, taken from a paid index of links. Here they come from your own Search Console exports, which show a sample. Following the redirects themselves needs no paid data.
+
+A paid llms.txt builder adds one thing this one cannot: it orders the pages partly by search traffic from a paid source. Here the order rests on the site's own links and, when you give it, your Search Console export. Reading the pages and checking the lines needs no paid data.
 
 ## Honest limits
 
@@ -165,6 +192,9 @@ Paid redirect audits add one thing the redirect chain audit cannot: old addresse
 - **The linking plan finds sentences by their words.** It cannot tell whether a sentence is about the page. "Keep the compost away from the bin" holds the words of "compost bin" and is about slugs. Every proposed link is a candidate until someone has read it.
 - **The redirect chain audit has not followed the redirects of a real site or read a real export.** It was run end to end on an invented shop served from a local address over http and https, with 101 planted start addresses, and its answers were compared with a key made by hand. A second state of the shop tested the comparison with the last audit.
 - **The redirect chain audit sees what one client gets.** A redirect that depends on the device, the country, a login or a script stays unseen unless someone opens the page in a browser. It marks the pages where that is likely.
+- **The llms.txt builder has not read a real site.** It was run end to end on the site of an invented software company served from a local address, with a planted old file, and its answers were compared with a key made by hand. A second state of the site tested the later run.
+- **Nobody can show that an llms.txt is read.** The file is a proposal. Google Search does not use it, and no operator page that was read says that its assistant reads the file of other sites. The tool checks that the file is well formed and that the figures of its lines stand on the pages. It cannot check whether the file does anything.
+- **The lines of an llms.txt are the agent's.** The script checks the figures of a line against the page and warns when a line shares few words with it. It cannot tell whether a claim is true, so read the file before it goes live.
 - **Topic clusters are a way of planning, not a rule of Google's.** Nothing on Google's pages says that grouping pages around a hub improves ranking. What they do say about links is listed in [SOURCES.md](../SOURCES.md).
 - **Rules of thumb are marked.** Thresholds such as 100 words for a thin page or three clicks for a deep page are habits of the trade. They are constants at the top of the script and can be changed.
 - **Documentation changes.** Each documented rule carries the day it was read. [SOURCES.md](../SOURCES.md) lists them. If a rule has changed, open an issue.
@@ -175,4 +205,4 @@ Paid redirect audits add one thing the redirect chain audit cannot: old addresse
 
 [gscexport.py](workflows/seo-keyword-research/scripts/gscexport.py) reads Search Console exports, and is shared in the same way. It finds columns by their words and never reads a missing number as zero.
 
-The topic cluster map carries both files, and follows the same rules for words, spellings, figures and demand as keyword research, so both tools say the same about one list. The internal linking plan and the redirect chain audit carry both files too.
+The topic cluster map carries both files, and follows the same rules for words, spellings, figures and demand as keyword research, so both tools say the same about one list. The internal linking plan, the redirect chain audit and the llms.txt builder carry both files too.
