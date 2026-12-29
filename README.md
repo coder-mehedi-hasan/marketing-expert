@@ -15,9 +15,10 @@ The aim is a free tool for every job that paid marketing workflow products do. [
 | [SEO](seo/) | 6 workflows | [1 more SEO job](ROADMAP.md) |
 | [Conversion](conversion/) | 1 workflow | [What comes next](ROADMAP.md#build-order) |
 | [AI visibility](ai-visibility/) | 1 workflow | [4 more jobs](ROADMAP.md#5-ai-answers) |
+| [Research](research/) | 1 workflow | [2 more research jobs](ROADMAP.md#3-public-web-research) |
 | [YouTube](youtube/) | 5 workflows, 8 skills | [81 needs](youtube/NEEDS.md) |
 | [Facebook](facebook/) | Not started | [80 needs](facebook/NEEDS.md) |
-| Research, ads, outreach, Reddit | Not started | [13 workflow jobs](ROADMAP.md) |
+| Ads, brand, outreach, Reddit | Not started | [10 workflow jobs](ROADMAP.md) |
 
 **Skill**: expert method for one job, such as writing titles or reading a retention curve. A folder with a `SKILL.md` and, where useful, reference notes and a helper script.
 
@@ -72,6 +73,14 @@ It reads the pages you name and nothing else. Details are in the [conversion cat
 
 It asks no AI tool anything. Whether they cite you is a different job, in [group 5 of the roadmap](ROADMAP.md#5-ai-answers). Details are in the [AI visibility catalog](ai-visibility/README.md).
 
+## The research pack
+
+| Name | Type | What you get |
+|---|---|---|
+| [research-pricing-page-benchmark](research/workflows/research-pricing-page-benchmark/) | Workflow | Your pricing page beside those of two to five rivals: every plan and add-on in both billing views, the yearly saving worked out from the two listed prices, the limits lined up, free plans, trials, units and what each page puts first. Every plan name, price, limit and term in the sheet is checked against the text of its page, and a row that the page does not hold is refused. 24 findings say what your own page leaves out and where it differs from most rivals, each with its counts, and up to ten moves are tied to the rows they rest on. A later run lists the prices, limits and plans that changed. Prices are never converted and never estimated. No recommended price, no score and no forecast |
+
+It reads public pages, one a site, and obeys robots.txt. Details are in the [research catalog](research/README.md).
+
 ## The YouTube pack
 
 | Name | Type | What you get |
@@ -103,7 +112,7 @@ git clone https://github.com/coder-mehedi-hasan/marketing-expert.git
 ```
 
 ```bash
-mkdir -p ~/.claude/skills && cp -R marketing-expert/content/workflows/* marketing-expert/social/workflows/* marketing-expert/seo/workflows/* marketing-expert/conversion/workflows/* marketing-expert/ai-visibility/workflows/* marketing-expert/youtube/skills/* marketing-expert/youtube/workflows/* ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -R marketing-expert/content/workflows/* marketing-expert/social/workflows/* marketing-expert/seo/workflows/* marketing-expert/conversion/workflows/* marketing-expert/ai-visibility/workflows/* marketing-expert/research/workflows/* marketing-expert/youtube/skills/* marketing-expert/youtube/workflows/* ~/.claude/skills/
 ```
 
 For one project only, copy them into that project's `.claude/skills/` folder instead.
@@ -126,6 +135,7 @@ Then ask in plain words, for example:
 - "Do keyword research for standing desks and tell me which page should aim at which search"
 - "Group our keyword list into topics and tell me which pages to build, which to merge and which links are missing"
 - "Audit our pricing page and tell me what stops people from signing up"
+- "Compare our pricing page with these four competitors and tell me what ours leaves out"
 - "Can ChatGPT, Claude and Perplexity read our site? Check robots.txt and tell me what to fix"
 - "Find video topics for our podcast editing software"
 - "Audit these three YouTube channels against ours"
@@ -145,7 +155,7 @@ Then ask in plain words, for example:
 | A server access log | Optional for the site audit for AI answer engines. It is the only thing that shows what the AI crawlers really got from your server: [how to get one](ai-visibility/workflows/ai-visibility-site-audit/references/sources.md). The log stays on your computer, and the tool writes down counts for crawlers only. |
 | A free PageSpeed Insights API key | Optional for the speed test of the technical SEO audit and of the landing page audit: [how to get one and where to put it](seo/workflows/seo-technical-audit/references/search-console-and-speed.md). The technical audit also takes the Search Console export of your pages, to order its fix list by clicks. |
 
-The five content workflows, the social content calendar, the six SEO workflows, the landing page audit, the site audit for AI answer engines and the eight YouTube skills need no key and no account. Only the optional speed test of the two audits needs a key, and only the optional Keyword Planner figures need a Google Ads account. The caption audit and the sponsorship tracker also run from your own spreadsheet, with no key.
+The five content workflows, the social content calendar, the six SEO workflows, the landing page audit, the site audit for AI answer engines, the pricing page benchmark and the eight YouTube skills need no key and no account. Only the optional speed test of the two audits needs a key, and only the optional Keyword Planner figures need a Google Ads account. The caption audit and the sponsorship tracker also run from your own spreadsheet, with no key.
 
 Keep your API key in the `YOUTUBE_API_KEY` environment variable, and a PageSpeed key in `PAGESPEED_API_KEY`. The scripts read it from there and never print or save it. Do not put a key in a file in this repository.
 
@@ -157,7 +167,7 @@ Every script has tests that run with no network and no API key:
 ./run_tests.sh
 ```
 
-The YouTube workflows are tested against a stand-in for the YouTube API that returns canned responses in the real API's shape. The site crawler is tested against a stand-in website. The PageSpeed client is tested against canned answers and has not been tried with a real key. Keyword research is tested against a stand-in for Google's suggestion address and against invented files in the shape of a Keyword Planner, Trends and Bing download. It has not read a real one of those three files yet. The topic cluster map is tested on an invented shop served from a local address, with planted groups, links and results pages. It has not crawled a real site or read a real export yet. The internal linking plan is tested the same way, on an invented shop with planted links, sentences and exports, and its answers were compared with a key made by hand. It has not crawled a real site or read a real export yet either. The landing page audit is tested on five invented pages served from a local address, with planted faults and a key made by hand, and the script that looks at a page was run in a real browser on those pages. It has not read a real website yet. The site audit for AI answer engines is tested on an invented site of 16 pages served from a local address, with a planted robots.txt, planted tags and an invented server log, against a key made by hand, and its script for looking at a page was run in a real browser on that site. It has not read a real website or a real server log yet. The redirect chain audit is tested on an invented shop served from a local address over http and https, with 101 planted start addresses (chains, loops, error ends, refresh and script redirects, an old domain, lost campaign parameters), against a key made by hand. A second state of the shop, after part of the map was carried out, tested the comparison with the last audit, and two of its pages were opened in a real browser to test the step that stores what a browser shows. A fresh agent then ran the whole audit from the instructions alone, and what it met became eleven changes. It has not followed the redirects of a real website or read a real Search Console export yet. The llms.txt builder is tested on the site of an invented software company, 74 pages served from a local address over https, with a planted old llms.txt in which the check has to find 20 things, against a key made by hand. 18 hand-made files with format faults tested the checker, 56 plans that were each changed in one place tested what the last step refuses and what it lets through, and a second state of the site, three months later, tested the later run. A fresh agent then built a file from the instructions alone, and an independent reader held every claim in the texts against the pages that were read. What the two met became 35 changes. It has not read a real website yet, and no test can show whether any assistant reads the finished file.
+The YouTube workflows are tested against a stand-in for the YouTube API that returns canned responses in the real API's shape. The site crawler is tested against a stand-in website. The PageSpeed client is tested against canned answers and has not been tried with a real key. Keyword research is tested against a stand-in for Google's suggestion address and against invented files in the shape of a Keyword Planner, Trends and Bing download. It has not read a real one of those three files yet. The topic cluster map is tested on an invented shop served from a local address, with planted groups, links and results pages. It has not crawled a real site or read a real export yet. The internal linking plan is tested the same way, on an invented shop with planted links, sentences and exports, and its answers were compared with a key made by hand. It has not crawled a real site or read a real export yet either. The landing page audit is tested on five invented pages served from a local address, with planted faults and a key made by hand, and the script that looks at a page was run in a real browser on those pages. It has not read a real website yet. The site audit for AI answer engines is tested on an invented site of 16 pages served from a local address, with a planted robots.txt, planted tags and an invented server log, against a key made by hand, and its script for looking at a page was run in a real browser on that site. It has not read a real website or a real server log yet. The redirect chain audit is tested on an invented shop served from a local address over http and https, with 101 planted start addresses (chains, loops, error ends, refresh and script redirects, an old domain, lost campaign parameters), against a key made by hand. A second state of the shop, after part of the map was carried out, tested the comparison with the last audit, and two of its pages were opened in a real browser to test the step that stores what a browser shows. A fresh agent then ran the whole audit from the instructions alone, and what it met became eleven changes. It has not followed the redirects of a real website or read a real Search Console export yet. The llms.txt builder is tested on the site of an invented software company, 74 pages served from a local address over https, with a planted old llms.txt in which the check has to find 20 things, against a key made by hand. 18 hand-made files with format faults tested the checker, 56 plans that were each changed in one place tested what the last step refuses and what it lets through, and a second state of the site, three months later, tested the later run. A fresh agent then built a file from the instructions alone, and an independent reader held every claim in the texts against the pages that were read. What the two met became 35 changes. It has not read a real website yet, and no test can show whether any assistant reads the finished file. The pricing page benchmark is tested on invented pricing pages, 17 hosts served from a local address over http and https, against a key made by hand: 215 points, from the price of each plan to the findings that must stay silent. 72 filled-in files that were each changed in one place tested what the last step refuses and what it lets through, 26 lines with odd price forms tested how a price is read, and a second state of the pages, three months later, tested the later run. A fresh agent then ran the benchmark from the instructions alone and matched the key on 143 of 148 points, and an independent reader held every outside claim in the texts against the pages that were read. What the key, the fresh agent and the reader found became 50 changes, and the changed instructions were not tried by a second fresh agent. It has not read a real pricing page yet, and nobody has stored a look from a real browser with it.
 
 ## Principles
 
@@ -173,7 +183,7 @@ Contributions are welcome, from marketers as well as developers. The full guide 
 
 1. Pick an unbuilt item from [ROADMAP.md](ROADMAP.md) or a `NEEDS.md` file, or propose one in an issue.
 2. Copy the layout of an existing skill: `SKILL.md`, then `references/` and `scripts/` if they are needed.
-3. Start the folder and the `name` with the area, such as `content-`, `seo-`, `social-`, `conversion-`, `ai-visibility-`, `youtube-` or `facebook-`.
+3. Start the folder and the `name` with the area, such as `content-`, `seo-`, `social-`, `conversion-`, `ai-visibility-`, `research-`, `youtube-` or `facebook-`.
 4. Write the `description` to say what the skill does and when to use it. Agents choose a skill from that text alone.
 5. Give every script a test file that runs offline, and run `./run_tests.sh`.
 6. Use free data sources only, and keep keys out of the repository.

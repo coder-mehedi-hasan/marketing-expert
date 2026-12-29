@@ -28,7 +28,7 @@ The list will grow past this one catalog. Any marketing job with a free data sou
 
 ## The 33 workflow jobs
 
-Fifteen built, 18 open. They are grouped by the data they need, because that decides how close a free version can get. The order to build them in is under [Build order](#build-order): content tools come first.
+Sixteen built, 17 open. They are grouped by the data they need, because that decides how close a free version can get. The order to build them in is under [Build order](#build-order): content tools come first.
 
 ### 1. Site crawl
 
@@ -64,7 +64,7 @@ These read pages anyone can open. There is no free search results API (see [SOUR
 | Job | Free tool here | Status | Free data | What free data can and cannot do |
 |---|---|---|---|---|
 | Competitor teardown | `research-competitor-teardown` | Not built | Partial | Public pages: site, pricing, product pages, job posts, changelog, reviews. No private numbers. |
-| Pricing page benchmark | `research-pricing-page-benchmark` | Not built | Full | Reads public pricing pages: plans, limits, units, free tiers, what each page puts first. |
+| Pricing page benchmark | [research-pricing-page-benchmark](research/workflows/research-pricing-page-benchmark/) | Built | Full | Reads the user's pricing page and those of two to five rivals, eight at most: one page a site, within robots.txt, two seconds between requests. The agent writes one row for each plan in each billing view, and the script refuses a row whose plan name, price, limit or term the page does not hold. It works out the yearly saving from the two listed prices and sets it beside the saving the page states, lines up limits under one label, and compares entry prices only in the same currency, unit and billing view. 24 findings: 11 on what the user's page leaves out and 13 on where it differs from most rivals, each with its counts and what it rests on. Up to ten moves, each tied to the rows or findings behind it. A later run lists the prices, limits and plans that changed. A paid version opens each page in a real browser as a visitor from a country the user picks, and flips the billing switch itself. Here the HTML is read, and a price that a script draws or a second billing view is stored from the agent's browser or pasted by a person, for one country. It converts no price, estimates no hidden price, names no right price and is no legal check. |
 | Competitor ad teardown | `ads-competitor-ad-teardown` | Not built | Partial | The public ad libraries of Meta and Google, read by hand or through the agent's browser. Spend and results are not public. |
 | Rival content tracker | [content-rival-tracker](content/workflows/content-rival-tracker/) | Built | Full | Keeps a folder between runs and takes a snapshot of what up to ten rival sites list in their sitemaps and feeds, slowly and within their robots.txt. Two snapshots compared show what each rival published, changed and removed, the themes several of them wrote on, and how often each publishes. Decisions (act, watch, ignore) are remembered for the next look. It shows what rivals published, not traffic, rankings, shares or links: no free source shows those. |
 | Review mining report | `research-review-mining` | Not built | Partial | Reviews the user exports or pastes, and public review pages where the site's terms allow reading them. |
@@ -149,7 +149,7 @@ The reference library's 388 skills, by group, and where the same jobs will live 
 | Group | Skills in the reference | Folder here | Built here |
 |---|---|---|---|
 | Analytics | 79 | `analytics/` | 0 |
-| Research | 47 | `research/` | 0 (two YouTube research tools live in `youtube/`) |
+| Research | 47 | `research/` | 1 workflow (the pricing page benchmark). Two YouTube research tools live in `youtube/` |
 | Outreach | 37 | `outreach/` | 0 |
 | Conversion | 33 | `conversion/` | 1 workflow (the landing page audit) |
 | Content | 29 | `content/` | 5 workflows (the blog audit, the content refresh plan, the topic research plan, the content gap analysis and the rival content tracker) |
@@ -168,7 +168,7 @@ Content comes first. The content tools are the ones a marketer uses every week, 
 1. **Content tools.** In this order: blog audit (built), content refresh plan (built), topic research plan (built), content gap analysis (built), rival content tracker (built), social content calendar (built). All six are done. The blog audit brought two parts that the later tools reuse: the site crawler (`sitecrawl.py`) that reads the posts, and the reader for Search Console exports (`gscexport.py`).
 2. **Site crawl group.** The technical SEO audit (built), the internal linking plan (built), the landing page audit (built), the site audit for AI answer engines (built), the redirect chain audit (built) and the llms.txt builder (built). The group is done. They run on the same crawler, and free data matches paid data.
 3. **The rest of the own search data group.** Keyword research (built) and the topic cluster map (built). The group is done.
-4. **Public web research group.** Each tool stands alone, so several people can build at once.
+4. **Public web research group.** The pricing page benchmark (built) is the first. Each tool stands alone, so several people can build at once.
 5. **Reddit group**, after checking Reddit's current access rules.
 6. **AI answers group.** Start with the prompt set, which needs no data.
 7. **Backlink gap report**, last: the most work for the weakest data.

@@ -13,6 +13,7 @@ Tools for the pages that ask a visitor to do something: sign up, book, buy, get 
 | Check whether a page keeps the promise of the ad, email or search that sends its visitors | [conversion-landing-page-audit](workflows/conversion-landing-page-audit/), with `--promise` |
 | Know whether a change in your conversion rate is more than chance | [conversion-landing-page-audit](workflows/conversion-landing-page-audit/), its `rate` step |
 | See what changed on a page since the last audit | [conversion-landing-page-audit](workflows/conversion-landing-page-audit/), with `--previous` |
+| Set your pricing page beside those of your rivals | [research-pricing-page-benchmark](../research/workflows/research-pricing-page-benchmark/), in the research pack |
 | Check a whole site for search engines | [seo-technical-audit](../seo/workflows/seo-technical-audit/) |
 
 The two audits ask different questions. The [technical SEO audit](../seo/workflows/seo-technical-audit/) crawls hundreds of pages and asks whether Google can find and index them. The landing page audit reads up to five pages and asks whether a person who has arrived can understand the page and act.
