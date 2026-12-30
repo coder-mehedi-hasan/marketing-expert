@@ -28,7 +28,7 @@ The list will grow past this one catalog. Any marketing job with a free data sou
 
 ## The 33 workflow jobs
 
-Twenty-two built, 11 open. They are grouped by the data they need, because that decides how close a free version can get. The order to build them in is under [Build order](#build-order): content tools come first.
+Twenty-three built, 10 open. They are grouped by the data they need, because that decides how close a free version can get. The order to build them in is under [Build order](#build-order): content tools come first.
 
 ### 1. Site crawl
 
@@ -76,14 +76,14 @@ These work from what anyone can open. Most read public pages themselves. The rev
 
 ### 4. Reddit
 
-Reddit's Data API has had a free tier for non-commercial use. Its access rules have changed often and reports on its current state disagree, so check Reddit's own terms before building any of these.
+Reddit's help pages were read on 2026-12-30. The Responsible Builder Policy covers developers, moderators, researchers and apps that reach or use Reddit's services, with automation or without. It names bots and AI agents as apps, and asks for Reddit's explicit approval before reaching any Reddit data through those services. The rule on breaking the site lists scraping without an authorised agreement among the things that may break it. The Data API is for approved developers: its free access has a limit of 100 queries a minute for each OAuth client id, none of the developer tools may be used for commercial purposes without Reddit's permission, and any use by or for a business counts as commercial. So no tool in this group opens Reddit, uses the API or sends an agent's browser there. A person looks, and brings what they read. The User Agreement, the Data API Terms and the Developer Terms could not be read, so the tools take the strictest reading of what was read. The record is in [SOURCES.md](SOURCES.md#what-is-documented-about-reddit).
 
 | Job | Free tool here | Status | Free data | What free data can and cannot do |
 |---|---|---|---|---|
-| Reddit listening report | `reddit-listening-report` | Not built | Partial | Posts and comments that mention a topic, brand or problem, grouped by theme. |
-| Reddit thread opportunities | `reddit-thread-opportunities` | Not built | Partial | Recent threads where a useful answer is still missing, with each community's rules on self-promotion. |
-| Subreddit map | `reddit-subreddit-map` | Not built | Partial | Communities where the audience talks, with size, activity and rules. |
-| Reddit AI citation report | `reddit-ai-citation-report` | Not built | Weak | Which threads AI tools cite cannot be measured for free. Same method as group 5. |
+| Reddit listening report | [reddit-listening-report](reddit/workflows/reddit-listening-report/) | Built | Weak | Reads the threads a person brings as files: notes in their own words, passages copied by hand, or text held with a permission that the user names. It opens nothing on Reddit. Two routes were left out after Reddit's help pages were read. The Data API with the user's own credentials, because it is for approved developers, and none of Reddit's developer tools may be used for commercial purposes without Reddit's permission, where any use by or for a business counts as commercial. And the agent's own browser, because Reddit's builder policy names AI agents as apps and asks for approval before an app reaches Reddit data through its services. Whether a person may copy passages by hand for a company's own research is not settled by the pages that were read: the tool shows what they say, records the user's own decision and prints it. The agent codes each post and comment into problem, question, wish, praise, complaint and advice, each with a theme and a quote, and the script refuses a quote that the stored text does not hold word for word. Lines and columns that name a writer are not stored, a share is shown only from 20 coded threads, and `forget` removes a thread or every stored text. Weak, because no free source lets a tool collect threads: the tool works from what a person brings by hand, and every report says that the threads are no sample. Missing against a paid report: that one finds the threads by itself, and its page speaks of up to 100 threads read with up to 100 comments each. This tool finds none. |
+| Reddit thread opportunities | `reddit-thread-opportunities` | Not built | Partial | Threads that a person found and brought, where a useful answer is still missing. It is meant to read the listening report's `threads.csv` and `points.csv`. Each community may set its own rules, so they come from the community's page, opened by a person. No rule of Reddit's that was read gives a figure for how much self-promotion is allowed: one of ten submissions stands only in the users' Reddiquette, as a rule of thumb. A person posts, never a program. |
+| Subreddit map | `reddit-subreddit-map` | Not built | Weak | Communities where the audience talks. No free source was found that a tool may read for member counts and activity. Reddit Pro's Trends shows an eligible business the communities that talk about its keywords, with their member count and the count of mentions, and its page bars downloading that information, by hand or by tool. So the tool can only take what a person reads and writes down. |
+| Reddit AI citation report | `reddit-ai-citation-report` | Not built | Weak | Which threads AI tools cite cannot be measured for free. It needs nothing from Reddit: it counts the Reddit links in AI answers that the user pastes. Same method as group 5. |
 
 ### 5. AI answers
 
@@ -169,7 +169,7 @@ Content comes first. The content tools are the ones a marketer uses every week, 
 2. **Site crawl group.** The technical SEO audit (built), the internal linking plan (built), the landing page audit (built), the site audit for AI answer engines (built), the redirect chain audit (built) and the llms.txt builder (built). The group is done. They run on the same crawler, and free data matches paid data.
 3. **The rest of the own search data group.** Keyword research (built) and the topic cluster map (built). The group is done.
 4. **Public web research group.** The pricing page benchmark (built), the competitor teardown (built), the review mining report (built), the competitor ad teardown (built), the positioning evidence report (built), the podcast guest shortlist (built) and the outreach prospect pack (built) are done. Each tool stands alone, so several people can build at once.
-5. **Reddit group**, after checking Reddit's current access rules.
+5. **Reddit group.** The Reddit listening report (built) is done. Reddit's help pages on access were read on 2026-12-30, and the record is in [SOURCES.md](SOURCES.md#what-is-documented-about-reddit). The thread opportunities, the subreddit map and the AI citation report are open. They build on the same record: a person looks on Reddit, and no tool opens it.
 6. **AI answers group.** Start with the prompt set, which needs no data.
 7. **Backlink gap report**, last: the most work for the weakest data.
 
