@@ -27,6 +27,7 @@ Tools that read what anyone can open: the public pages of rivals, set beside you
 | Know which of your claims have customers' words behind them | [brand-positioning-evidence](../brand/workflows/brand-positioning-evidence/), in the brand pack. It takes the files of the review mining report and of the competitor teardown |
 | Know what stands between a visitor and the sign-up on one page | [conversion-landing-page-audit](../conversion/workflows/conversion-landing-page-audit/), in the conversion pack |
 | Keep track of what rivals publish | [content-rival-tracker](../content/workflows/content-rival-tracker/), in the content pack |
+| Know what people say on Reddit about your topic, from the threads you bring | [reddit-listening-report](../reddit/workflows/reddit-listening-report/), in the Reddit pack |
 
 The benchmark compares the pricing pages of several sites. The [landing page audit](../conversion/workflows/conversion-landing-page-audit/) reads one page of your own closely, for the visitor.
 
