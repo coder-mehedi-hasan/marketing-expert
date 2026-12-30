@@ -559,7 +559,7 @@ class HowAndFiles(Folder):
             self.assertIn("needs --allowed-by", self.refuse_read("a.txt", post("T"), "--allowed-by", " ", how=how))
         self.read("a.txt", post("T"))
         said = self.read("b.txt", post("U"), how="pasted")
-        self.assertIn("asks developers, researchers and apps for approval before they reach Reddit data through its services", said)
+        self.assertIn("asks developers, moderators, researchers and apps for approval before they reach Reddit data through its services", said)
         self.assertIn("asks people with commercial purposes to talk to Reddit.\nWhether a person may copy", said)
         self.assertIn(f"The call is the user's. Recorded: {OWNER}.", said)
         self.assertIn("our own posts", self.read("c.txt", post("V"), "--allowed-by", "our own posts", how="permitted"))
@@ -1487,6 +1487,14 @@ class CommandLine(Folder):
         self.read("a.txt", post("T"))
         for args in ([], ["fetch"], ["read"], self.read_args("a.txt", None, how="scraped"), ["prepare"], ["check", "--out", self.out, "--comm", "x"], ["prepare", "--out", self.out, "--api"]):
             self.refused(*args)
+
+    def test_a_day_seen_after_today_is_refused(self):
+        self.assertIn("--seen 2026-12-31 is after today, 2026-12-30. Give the day on which the person looked.", self.refuse_read("a.txt", post("T"), "--seen", "2026-12-31"))
+        self.assertIn("--seen 2026-12-02 is after today, 2026-12-01.", self.refuse_read("a.txt", post("T"), "--seen", "2026-12-02", "--today", "2026-12-01"))
+        self.assertFalse(os.path.exists(os.path.join(self.out, rl.ITEMS_FILE)))          # a refusal writes nothing
+        self.read("a.txt", post("One", date="today"), "--seen", "2026-12-30")             # the day itself passes
+        self.read("b.txt", post("Two", date="today"), "--seen", "2026-12-01", "--today", "2026-12-01")
+        self.assertEqual([r["date"] for r in self.rows()], ["2026-12-30", "2026-12-01"])
 
     def test_dates(self):
         for option in ("--today", "--seen"):

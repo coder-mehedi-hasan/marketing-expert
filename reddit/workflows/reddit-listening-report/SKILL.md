@@ -117,7 +117,7 @@ python3 "SKILL_DIR/scripts/reddit_listening.py" read --out listening-out --file 
 | `--allowed-by TEXT` | Needed with `pasted` and `permitted`. The user's words, with a role and a date and no person's name. Every report prints them, and the script cannot check them |
 | `--raw FILE` | The untouched copy. Only for a text file that is `pasted` or `permitted`. Every title and line of the split is looked up in it. Without it the report says that the split was not checked |
 | `--community NAME` | The community of every post that names none |
-| `--seen YYYY-MM-DD` | The day the person looked. The default is today |
+| `--seen YYYY-MM-DD` | The day the person looked, not after today. The default is today |
 | `--date-order dmy` or `mdy` | For dates such as 03/04/2026. Ask the user, and do not guess |
 | `--note TEXT` | Anything worth knowing about the file |
 | `--keep KEY` | One more key line or column to store as written. Repeat it for each |

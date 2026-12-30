@@ -76,6 +76,8 @@ The first other line ends the key lines, also an empty one. So does a key that c
 
 `m` is minutes, and `mo` is months. An age in hours can be a day off. What was written is kept beside the date. Anything else is kept as written, not read, and counted. A date is never guessed.
 
+`read` refuses a `--seen` that is after today, which is the day of `--today` when that is given. The day itself passes. A refusal ends with exit code 2 and writes nothing.
+
 **The latest day a date can mean** is the day itself, for a month its last day, for a year the 31st of December. `--since` and the order of the threads use it.
 
 **Hints that `read` prints.** A line of at most 8 words with an age and one of the signs `•`, `·` or `|` may be a byline with a user name. Up to ten are listed. **A name that stands alone is not seen.** Cut it out before the file is read.

@@ -154,7 +154,7 @@ HINT_WORDS = ("how do i", "how do you", "does anyone", "anyone know", "any recom
 BASIS = "your coding, counted. The threshold is this tool's choice."
 NOTE_WORDS = ("Its quotes are the note taker's words, and not those of the people on Reddit. A line of a note can stand for several comments, so its items and "
               "voices are counts of note lines.")
-PASTED_WORDS = ("Reddit's builder policy asks developers, researchers and apps for approval before they reach Reddit data through its services. Its page on the\n"
+PASTED_WORDS = ("Reddit's builder policy asks developers, moderators, researchers and apps for approval before they reach Reddit data through its services. Its page on the\n"
                 "developer tools counts any use by or for a business as commercial, and its Public Content Policy asks people with commercial purposes to talk to Reddit.\n"
                 "Whether a person may copy passages by hand for a company's own research is not settled by the pages that were read. The call is the user's. Recorded: {}.")
 GONE_WORDS = "If it is gone because it was deleted on Reddit, run `forget --thread` on the earlier folder too."
@@ -285,6 +285,14 @@ def given_day(text: str | None, default: date | None, option: str) -> date | Non
         return date.fromisoformat(text)
     except ValueError:
         raise InputProblem(f"{option} {text} is not a date. Write it as 2026-12-31.") from None
+
+
+def seen_day(text: str | None, made: date) -> date:
+    """The day of --seen, or today. Nobody has looked on a day that is still to come."""
+    seen = given_day(text, made, "--seen")
+    if seen > made:
+        raise InputProblem(f"--seen {seen} is after today, {made}. Give the day on which the person looked.")
+    return seen
 
 
 # ---------------------------------------------------------------------------
@@ -898,7 +906,7 @@ def hint_lines(rows: list[dict], unit: str) -> list[str]:
 def cmd_read(args, today: date) -> int:
     path = os.path.join(args.out, ITEMS_FILE)
     made = given_day(args.today, today, "--today")
-    seen = given_day(args.seen, made, "--seen")
+    seen = seen_day(args.seen, made)
     data = load_run(args.out) if os.path.exists(path) else {
         "tool": TOOL, "version": VERSION, "made": made.isoformat(), "texts_forgotten": "", "forgotten": {"threads": [], "log": []}, "files": [], "set": None}
     allowed = hide_users(collapse(nfc(args.allowed_by or "")))[0]
