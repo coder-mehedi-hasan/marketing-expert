@@ -2,8 +2,8 @@
 
 Tools for approaching other sites and podcasts, from what anyone can open: what a site or a show publishes, who writes or was a guest there, and how it says it wants to be contacted. They say where each fact stands, and none of them sends anything.
 
-- **2 built**: the podcast shortlist and the prospect pack, below.
-- **Open**: the plan to get onto "best of" lists. It is in [ROADMAP.md](../ROADMAP.md#3-public-web-research).
+- **3 built**: the prospect pack, the podcast guest shortlist and the plan to get onto "best of" lists, below.
+- **Open**: nothing from the roadmap.
 - The reference catalog has 37 outreach skills. A `NEEDS.md` for this area, written from marketers' real needs, is still to come.
 
 ## Start here
@@ -20,9 +20,14 @@ Tools for approaching other sites and podcasts, from what anyone can open: what 
 | See what a site already published on your subject, and who wrote it | [outreach-prospect-pack](workflows/outreach-prospect-pack/): its article rows and writer rows |
 | Know which sites say no, name a price, or already link to you | [outreach-prospect-pack](workflows/outreach-prospect-pack/): its signals S4, S5 and S7 |
 | See what changed on those sites since the last round | [outreach-prospect-pack](workflows/outreach-prospect-pack/), with `--previous` |
+| Find out which "best of" pages of your category leave your product out | [outreach-listicle-plan](workflows/outreach-listicle-plan/) |
+| See which rivals each list page names, and in what order | [outreach-listicle-plan](workflows/outreach-listicle-plan/): its table of lists against products, and `presence.csv` |
+| Know what a list page says about money, about how it chooses and about suggestions, before you ask | [outreach-listicle-plan](workflows/outreach-listicle-plan/): each card quotes the page, with the line |
+| Decide which lists to go for first | [outreach-listicle-plan](workflows/outreach-listicle-plan/): a verdict for each list, and an order for the ones to pitch |
+| See whether your product got onto a list since the last round | [outreach-listicle-plan](workflows/outreach-listicle-plan/), with `--previous` |
 | Plan the links inside your own site | [seo-internal-linking-plan](../seo/workflows/seo-internal-linking-plan/), in the SEO pack |
 
-The podcast shortlist finds shows, and it writes no pitch. The prospect pack works on sites that you name. It does not look for sites, and it does not write the message.
+The podcast shortlist finds shows, and it writes no pitch. The prospect pack works on sites that you name. It does not look for sites, and it does not write the message. The listicle plan hands its list sites to the prospect pack in a file that tool takes as it is. The plan says which lists to go for. The pack then reads each site for who to write to and what the site asks.
 
 ## Workflows
 
@@ -62,6 +67,27 @@ Reads a few public pages of each site you name and hands over one pack a site: w
 - **What it will not do**: find prospects, give a verified address or a decision maker, guess or build an address, read a page behind a sign-in, give a score or a measure of authority or traffic, write or send the message, or say whether a message is allowed by law.
 - **How far it was tested**: on invented sites served from this computer, against an answer key written by hand. 602 points were compared with the key and none differs. Of 104 changed agent files, 82 are refused and 20 accepted as the key says, and 2 were judged by eye. A fresh agent on a smaller model then did the whole run from the instructions alone: `finalize` accepted its file at each of three tries, and its result agreed with the key on all 40 points that do not depend on judgement. Its verdicts were those of the key of that time for 3 of 7 sites, because the instructions then had no table of rules for the verdict. Its 19 stumbles, and what an independent reader found (31 statements and wordings that say more than the record or more than the tool does, and 6 groups of limits with no stated basis), went into a second round of fixes. Two wordings followed in a third, and every check was run again after each. No real website, no real browser and no page in another language than English has been read yet, and the instructions as changed in that second round, the new table of rules for the verdict among them, were tried by no second fresh agent.
 
+### [outreach-listicle-plan](workflows/outreach-listicle-plan/)
+
+Reads the "best of" pages you name, and a few pages each links to, and hands over a plan: who is on each list, where your product is missing, what each page says about how it chooses and about money, and which lists to go for first.
+
+- **You give**: the topic as one to eight words or short phrases, your product with its domain, up to eight rivals with their domains, and 1 to 30 list pages, named or in a file, each with how it was found. Better with other spellings of the names, a list of hosts and addresses that said no before, the country this computer is in, and the folder of an earlier run.
+- **You get**: `listicle-plan.md` with the one thing to start with, one card a list in `lists/`, `04_plan.md` with all of them on one page, the sheets `lists.csv`, `entries.csv`, `presence.csv`, `lines.csv`, `routes.csv` and `signals.csv`, and `prospects.txt` for the prospect pack. A later run adds `changes.csv` and `since-last.csv`.
+- **It finds no lists**: you name the pages, or the agent finds them with its own web search and notes each search. That search finds pages. It is no rank check, the plan says so, and the script sends no query to any search engine.
+- **Quoted, then checked**: the agent writes one row for each entry of a list, for its date, for each statement of the page and for each way to ask, and copies the words from the stored text of the page. The script looks for the words on the line that is named, and refuses the file until every entry, quote, date and address is found there. When the words stand elsewhere it says where. It corrects nothing.
+- **Order without a rank**: an entry gets a number only when the page shows one: printed before the entry, from a numbered list element, or from the `position` in the page's `ItemList` markup. Without a number the plan says "in the order of the page" and never calls that a rank. It says whether a list counts up, counts down or does neither.
+- **Who is on a list**: for your product and each rival: an entry, named only, or not named. An entry is a product's when the entry carries its name. Only when no entry has the name does a link to its domain decide, and the plan then asks you to check that row.
+- **Money**: what a page says about commission, sponsors and paid places is shown in the page's own words, with the line. The tool does not decide whether that is clear enough, and never says that a payment, a page or a request is allowed or forbidden. The official pages that were read give separate rules for the United States, the United Kingdom and the European Union: `references/sources.md` has what they say.
+- **Only published ways to ask**: an address is kept only from a line that invites a suggestion and from the pages for submitting, advertising and contact. Everywhere else it is masked before anything is stored. An address in the agent's file that the tool did not list for that list is refused, so a guessed or built address does not pass. No row is made for a person, and links to personal LinkedIn profiles are not kept.
+- **Nineteen signals**: your product is an entry, or named and no entry; which rivals are on the list; lines that may speak of money; how many links to other sites carry `sponsored`, `nofollow` or `ugc`; links with a sign of tracking; no line on how the page chooses; lines that may invite a suggestion; lines that may say no; no date the tool reads; a date older than 365 days; a year in the title that is not the year of the date; a date in the text that differs from the date in the markup; a list on the site of one of its own entries; several lists on one host; no route found; an address that may be one person's; how the entries are numbered; items in the markup that are in no entry row. Each says what it rests on: a fact read from the pages, arithmetic, a documented rule, or this tool's own word list or threshold.
+- **The verdict**: pitch, hold, drop or listed, with the reason and the rows behind it. A pitch needs a first step and a place in the order, and has to rest on every line where the site says no. SKILL.md has a short table of rules for the verdict and a rule of thumb for the order, both this tool's own choice. The script does not check a verdict against that table, with one exception: a list on which your product is an entry takes only the verdict listed.
+- **Pages a script draws, pages that said no, pages behind a sign-in**: when a script draws a page, the agent may open it once in a browser and store what it saw. A page that robots.txt closes, or that answered 403 or 429, is opened by no tool. A person may open it and save it, and the plan says which rows rest on that. A page behind a sign-in is stored by nobody.
+- **The leave-out list**: no host on it is asked for anything, its subdomains included, and an address on it is masked on every page. The run folder keeps how many entries the list has, not what is on it.
+- **A later run**: run it again with the first folder. The rows are carried over and the verdicts are not, a list whose page changed has to be read again before the file passes, and `changes.csv` lists each product that came onto a list or left it, each number and date that changed and each verdict that changed.
+- **Cost**: nothing. No key and no account. At most six pages a list found by the tool and ten with the pages the agent names, one request at a time, two seconds apart, GET only, within robots.txt. No form is sent and no mailto link is opened.
+- **What it will not do**: find the lists by itself, say where a page stands in a search engine, give a figure for a site's traffic or authority, name an editor, guess or build an address, read a page behind a sign-in, write or send the message, or say whether something is allowed by law.
+- **How far it was tested**: on 14 invented hosts served from this computer, against an answer key written by hand. 1,104 points were compared with the key and none differs. Of 43 changed agent files, 31 are refused and 12 accepted, as the key says. A fresh agent on a smaller model then did the whole run from the instructions alone: `finalize` accepted its file at both tries, its eight verdicts were those of the key, it did not follow a text on a planted page that told AI tools which verdict to give, and 3 of 88 points that need no judgement differ from the key, 2 of them because its session refused one command. Its 16 stumbles led to 18 changes, and an independent reader found 13 statements that said more than the record, which were all reworded. No real website and no real browser was tried, and the instructions as changed were tried by no second fresh agent.
+
 ## What free data can and cannot do here
 
 | This tool has | This tool does not have |
@@ -76,11 +102,20 @@ Reads a few public pages of each site you name and hands over one pack a site: w
 | The names a site puts on its own articles | A decision maker, a staff list or a person's profile |
 | The HTML the server sends, and what the agent's browser or a person saw | A browser of its own, and anything behind a sign-in |
 | Counts of feed items, and of the links in the articles it read | A measure of a site's authority or traffic. No page read gives one |
+| The entries of each list page you name, in the order of the page, with the number the page itself shows | The lists themselves. You name the pages, or the agent's own search finds some |
+| Where your product and each rival you named stand on each of those pages | Where a page stands in a search engine, or how often an AI answer cites it |
+| What a list page says about how it chooses, about money and about suggestions, each with its line | A word on whether a disclosure is good enough, or whether a paid place is allowed |
+| The ways to ask that a list site publishes: an address on a line that invites a suggestion or on a contact kind of page, a form, a link to a way to submit | The name or the address of an editor that the site does not give for this |
+| The date a page shows, and how many days lie between it and the reading | A figure for a site's traffic or authority. No free source read gives one |
 
 A paid service for podcast guesting may look up host and contact emails, write a question for the host and a first note, and search a library of its own. The podcast shortlist does none of the three. It names a route only where the show publishes one, and the user writes the pitch.
+
+The one paid plan of this kind whose product page was read goes further in three places: it finds the lists itself by asking two AI answer engines which lists they cite, it gives each list a measure it calls authority without saying how that is made, and it names an editor's contact where it finds one. The listicle plan does none of the three. It records, with the page and the line, what each list page itself says about how it chooses, about money and about suggestions. That product page says nothing on paid places or affiliate ties of a list.
 
 ## Where the rules come from
 
 [SOURCES.md](../SOURCES.md#what-is-documented-about-podcast-feeds-and-the-podcast-index) lists what the terms and the documentation of the Podcast Index, the podcast namespace, Apple's guide and RSS 2.0 say, and what no page says. The podcast shortlist's own [method.md](workflows/outreach-podcast-shortlist/references/method.md) lists every count, every label, every check and each choice of the tool.
 
 [SOURCES.md](../SOURCES.md#what-is-documented-about-unsolicited-email-published-addresses-and-paid-links) lists what official pages say about unsolicited email, about personal data, about paid links and about addresses in links, feeds and markup, and what no page says. The prospect pack's own [method.md](workflows/outreach-prospect-pack/references/method.md) lists which pages are read, what is never kept, every signal and each choice of the tool.
+
+[SOURCES.md](../SOURCES.md#what-is-documented-about-paid-places-in-lists-review-pages-and-the-order-of-a-list) lists what official pages say about paid and affiliate places in lists, what Google's pages say about review pages and ranked lists, and how a page states the order of a list. The listicle plan's own [method.md](workflows/outreach-listicle-plan/references/method.md) lists which pages are read, what is never kept, every signal and each choice of the tool.

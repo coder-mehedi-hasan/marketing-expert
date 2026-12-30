@@ -1,9 +1,9 @@
 # Ads
 
-Tools for paid ads: first what your rivals run, later your own campaigns.
+Tools for paid ads: what your rivals run, and a plan for your own Google Ads search campaigns.
 
-- **1 built**: the competitor ad teardown, below.
-- **Open**: the Google Ads campaign plan. It is in [ROADMAP.md](../ROADMAP.md#3-public-web-research).
+- **2 built**: the competitor ad teardown and the Google Ads campaign plan, below.
+- **Open**: nothing from the roadmap.
 - The reference catalog has 28 ads skills. A `NEEDS.md` for this area, written from marketers' real needs, is still to come.
 
 ## Start here
@@ -17,6 +17,14 @@ Tools for paid ads: first what your rivals run, later your own campaigns.
 | Check that a landing page holds what its ad promises | [ads-competitor-ad-teardown](workflows/ads-competitor-ad-teardown/), its `landing` step and the findings with an L |
 | See what changed in a rival's ads since last month | [ads-competitor-ad-teardown](workflows/ads-competitor-ad-teardown/), with `--previous` |
 | Know what a rival spends or earns with its ads | Nothing here. No page read for this tool names it for an ordinary ad |
+| Plan a new Google Ads search campaign from a keyword list | [ads-google-campaign-plan](workflows/ads-google-campaign-plan/). With no account it gives the structure, the match types, the negatives and the ads, and no figure |
+| Rebuild a Google Ads account that has grown without a plan | [ads-google-campaign-plan](workflows/ads-google-campaign-plan/), with the exports of the account |
+| See which search terms cost money and brought no conversion | [ads-google-campaign-plan](workflows/ads-google-campaign-plan/), its finding A1 and `search-terms.csv`. Each term is marked `strong` or `weak`, by how many clicks it had |
+| Get a negative keyword list, with what each negative blocks | [ads-google-campaign-plan](workflows/ads-google-campaign-plan/), `negatives.csv` |
+| Find negative keywords that block your own keywords | [ads-google-campaign-plan](workflows/ads-google-campaign-plan/), its finding A4 |
+| Write responsive search ads that fit Google's limits | [ads-google-campaign-plan](workflows/ads-google-campaign-plan/). Its `count` command counts a line before you use it |
+| Know what to bid, what budget to set or how many clicks to expect | Nothing here. The plan shows the bid ranges of a Keyword Planner download when you give one, and works out no bid, no budget and no forecast |
+| Know whether an ad is allowed | Nothing here. Google's advertising policies were not read for this tool |
 | See what rivals charge | [research-pricing-page-benchmark](../research/workflows/research-pricing-page-benchmark/), in the research pack |
 | Read one landing page of your own closely | [conversion-landing-page-audit](../conversion/workflows/conversion-landing-page-audit/), in the conversion pack |
 
@@ -41,6 +49,27 @@ Sets the ads of one to five rivals side by side, with your own if you want, and 
 - **What it will not do**: open Meta's library for you, estimate spend, reach, clicks or results, state one that the library does not publish, say which ad works, tell you how many ads or which mix is right, give a score, name the searches a rival buys ads on, or say whether an ad is lawful.
 - **How far it was tested**: on invented ads of five companies, saved as text and as HTML, and on invented landing pages served from a local address, against a key made by hand with 462 points. 75 filled-in files that were each changed in one place tested the checks of the last step, 42 command lines tested what `start` and `look` refuse, and a second state of the ads, a month later, tested the later run. A fresh agent then ran it from the instructions alone, and an independent reader held its outside claims against the pages that were read. What they found was changed, and the changed instructions were not tried by a second fresh agent. The tool has not been given a page saved from a real ad library, and it has read no real landing page. Its word lists for offers, buttons and month names are English.
 
+### [ads-google-campaign-plan](workflows/ads-google-campaign-plan/)
+
+Turns a keyword list, or the exports of a Google Ads account, into a search campaign plan that somebody can type in or try in Google Ads Editor.
+
+- **You give**: what you sell and to whom, the market, your landing pages saved as text or HTML, a claims file with what the business may say in an ad, and your brand words. With an account: the search terms report, the keyword table, the negative keywords table and the ads table as CSV, all for the same dates, or one export from Google Ads Editor in place of the last three. Without an account: a keyword list. A Keyword Planner download is optional in both cases.
+- **You get**: `google-ads-plan.md` for the owner, and `04_plan.md` with everything the tool worked out and "Check before you use it" first. As sheets: `keywords.csv`, `negatives.csv`, `ad-lines.csv`, `ad-groups.csv`, `changes.csv` with what happens to every keyword of the account, and `editor-import.csv`. From the first step: `02_found.md`, `search-terms.csv`, `words.csv`, `account-keywords.csv`, `account-ads.csv` and `account-findings.csv`.
+- **Files only**: the script calls no Google Ads API and opens no page. Nobody gives a password or access to the account. The user downloads the files and makes every change in the account themself.
+- **Reading a download**: The pages of Google that were read do not describe the layout of a downloaded report. So the script finds the header row by its words, takes the columns by their names, leaves out total rows, reads three encodings and three separators, and says in "Read this first" which column it took as what and how many rows it could not use. An empty cell is unknown, never zero.
+- **Search terms without a conversion**: each term with cost and no conversion is marked `strong` or `weak`. The script takes the rate of conversions per click from the file itself and works out how many clicks without a conversion it takes before chance is an unlikely reason. Below that number a term is `weak`. The 5% line is this tool's choice, and no page that was read names a number of clicks.
+- **What a negative keyword blocks**: worked out by the rules on Google's page for negative broad, phrase and exact match, applied to the letters of each search term in the user's file. Negative keywords match no close variants, so the tool treats `shoe` and `shoes` as two words, as Google's page does. A search is checked up to its 16th word, which is Google's limit.
+- **What a keyword matches**: nobody can tell from letters, because every match type takes close variants and meaning into account. The tool never says that a keyword would or would not match a search. It reports what the account's own report says happened.
+- **18 findings on an account, 4 on a keyword list**: cost on terms with no conversion, converting terms that are no keyword, words that stand only in terms without a conversion, negatives that block a keyword, ad groups with no common word or with mixed intents, the same keyword in two ad groups, keywords that differ only by word order or a plural, ad groups with too few or too many enabled ads, ad lines over the limit, how much of the keywords' clicks the search terms report shows, and more. Each says what it rests on: a page of Google, a fact from the file, arithmetic, or this tool's own choice.
+- **The agent judges, the script checks**: the agent decides the campaigns and ad groups, chooses match types and negatives, and writes the ads. The last step then refuses the plan while a line is over its limit, a figure in an ad stands on no saved page and in no claims file, a negative blocks a keyword of the plan, a keyword that is in no file has no reason, an ad group has more than 3 enabled responsive search ads, or a keyword stands twice in one ad group. It lists every problem at once and writes nothing while one remains.
+- **Counting a line**: 30 characters for a headline, 90 for a description and 15 for a path are Google's limits, and a character of a double-width language counts 2. The pages that were read name three such languages and give no list of characters, so the tool counts 2 for every character that Unicode calls wide or full width. A line with keyword insertion is counted with its default text, which is this tool's reading, and the plan marks such a line.
+- **Cautions, not refusals**: "Check before you use it" names what a person should decide on purpose: a negative that blocks a search with conversions, a converting keyword that the plan leaves out, a broad match keyword, an ad group with fewer than 2 ads, an ad of which no headline holds a keyword, a keyword that is paused in the account, an address that is in no file.
+- **The import file**: `editor-import.csv` holds the new keywords, the negatives of campaigns and ad groups and the new ads, with the headers that Google's page on Editor columns lists. It is untried. The page gives `Broad` as its one example of a match type word, and `Negative` and `Campaign negative`. So `Phrase` and `Exact`, the words for a negative phrase or a negative exact keyword, and the columns that make a row a responsive search ad are this tool's choice. Nobody imported the file. Editor shows an import as proposed changes that the user keeps or rejects, and every row is worth a look there.
+- **A later run**: read the new exports with the first folder as `--previous`. `since-last.csv` says which keywords, negatives and ad lines of the last plan are in the account now, and which searches still cost money although the plan would block them. The last plan is carried over and has to be reviewed before the last step takes it.
+- **Cost**: nothing. No key and no account for the tool. The figures come from the user's own account, where they have one.
+- **What it will not do**: bring keyword ideas of its own, give a search volume or a bid that stands in no file, set a bid or a budget, forecast clicks or conversions, give a Quality Score or an Ad Strength, say which ad will work, check an ad against Google's advertising policies, or change anything in the account.
+- **How far it was tested**: on the invented exports of one invented account, against a key made by hand with 947 points. 85 plans that were each changed in one place tested the last step, 33 command lines tested what the commands refuse, 50 points tested other shapes of file, and a second state of the account, a month later, tested the later run. A fresh agent that had only the instructions made a plan that passed at the first try and logged 21 stumbles. An independent reader held 209 lines about Google against the recorded pages and had 20 findings, none of them a wrong number or a misquotation. Both lists went into the tool. The changed instructions were not tried by a second fresh agent. No export of a real Google Ads account and no real Keyword Planner download has gone through the tool. The test files were made with title lines, a header row, data rows and total rows. That is a guess, because the pages that were read do not describe the layout of a download. Nobody has imported `editor-import.csv`. The word lists for intent and for function words are English.
+
 ## What free data can and cannot do here
 
 | This tool has | This tool does not have |
@@ -51,9 +80,18 @@ Sets the ads of one to five rivals side by side, with your own if you want, and 
 | A figure that a library does publish, copied as shown, such as a range of times shown | A total, an average or a number worked out from a range |
 | The landing pages on the advertiser's own site, where robots.txt allows it | A click on the ad. The tool never clicks one |
 | Counts over the rivals you chose | A market. A handful of rivals is no sample |
+| The clicks, cost and conversions of the user's own account, from files the user downloads | Any figure for an account the user does not own |
+| Search volumes and bid ranges, only from a Keyword Planner download that the user makes in their own account | Keyword ideas, volumes and bid ranges of its own. The one paid plan whose page was read brings them itself |
+| What a negative keyword would have blocked in the user's own search terms, by Google's documented rules | Whether a keyword will match a search. Every match type takes meaning into account |
+| The search terms that Google shows the advertiser | Every search. Google leaves out terms that few people searched for, and no page that was read says what share that is |
+| A count of every ad line against Google's limits | Ad Strength, which is Google's own rating, and a check against Google's advertising policies |
 
 One paid teardown was looked at, on its public page. There the user names sites and a market. The page names up to 120 Google search ads for each company from the last 30 days and the 24 newest ads of each company from LinkedIn's library. It names four outside services and does not say what each one supplies, or how the libraries are read. Here a person or the agent's browser looks, so a run holds what somebody saw and saved, and no search terms. How many ads that is in practice was not measured. The rows, the checks, the arithmetic, the findings and the moves need no paid data. Neither version has spend or results.
 
+One paid campaign plan was looked at, on its public page. There the user names up to five landing pages, a buyer and a market. The page says the product reads those pages, collects the searches that Google Ads suggests with volumes and bid ranges, judges up to 1,000 of them, and hands over up to 12 ad groups with keywords, negatives, a draft ad for each ad group and a budget worked out from the bid ranges. It does not say that it reads an existing account or any export. Here it is the other way round: the tool has no keyword data of its own and no budget arithmetic, and it reads what the account itself shows. With no account and no Keyword Planner download the plan holds no figure.
+
 ## Where the rules come from
 
-[SOURCES.md](../SOURCES.md#what-is-documented-about-ad-libraries) lists what the official pages say about each ad library, who may read it and what none of them publishes. The tool's own [method.md](workflows/ads-competitor-ad-teardown/references/method.md) lists every check, the arithmetic, every finding and each choice of the tool.
+[SOURCES.md](../SOURCES.md#what-is-documented-about-ad-libraries) lists what the official pages say about each ad library, who may read it and what none of them publishes. The teardown's own [method.md](workflows/ads-competitor-ad-teardown/references/method.md) lists every check, the arithmetic, every finding and each choice of the tool.
+
+For the campaign plan, [SOURCES.md](../SOURCES.md#what-google-documents-about-search-campaigns) lists what Google's help pages say about match types, negative keywords, responsive search ads and account limits, and what they do not say. The tool's own [method.md](workflows/ads-google-campaign-plan/references/method.md) lists how files are read, every finding, every refusal and each choice of the tool.
